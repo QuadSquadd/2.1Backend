@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, InternalServerErrorException } from '@nestjs/common';
 import { LITERATURE_REPO } from './Repo/ILiterature.repository.js';
 import type { ILiteratureRepository } from './Repo/ILiterature.repository.js';
 import type { LiteratureDocument } from './Models/Literature.schema.js';
@@ -11,6 +11,10 @@ export class LiteratureService {
   ){}
 
   async getLiterature(): Promise<LiteratureDocument[]> {
-    return await this.repo.getLiterature();
+    try {
+      return await this.repo.getLiterature();
+    } catch {
+      throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
+    }
   }
 }

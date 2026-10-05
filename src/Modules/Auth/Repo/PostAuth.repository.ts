@@ -1,82 +1,110 @@
 import { Injectable } from "@nestjs/common";
-import { IAuthRepository } from "./IAuth.repository.js";
+import type {
+  CreateUserResult,
+  IAuthRepository,
+  LoginResult,
+} from "./IAuth.repository.js";
 import { PrismaService } from "../../../Database/Prisma/prisma.service.js";
 import type { UserDto } from "../Models/DTO/UserDto.js";
-import { LoginResponse } from "../Models/Response/LoginResponse.js";
-import { RegisterResponse } from "../Models/Response/RegisterResponse.js";
+import { Prisma } from "../../../Database/Prisma/Generated/client.js";
 
 @Injectable()
 export class PostAuthRepository implements IAuthRepository {
   constructor(private readonly prisma: PrismaService) { }
 
-  async createUser(dto: UserDto): Promise<RegisterResponse> {
-    const user = await this.prisma.$transaction(async (tx) => {
-      const createdUser = await tx.user.create({
-        data: {
-          username: dto.username.toLowerCase(),
-          passwordHash: dto.password,
-          role: 'STUDENT',
+  async createUser(dto: UserDto): Promise<CreateUserResult> {
+    try {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const createdUser = await tx.user.create({
+          data: {
+            username: dto.username.toLowerCase(),
+            passwordHash: dto.password,
+            role: 'STUDENT',
+          },
+          select: {
+            id: true,
+            username: true,
+            role: true,
+          },
+        });
+
+        const createdStudent = await tx.student.create({
+          data: {
+            name: dto.name,
+            userId: createdUser.id,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+        return {
+          id: createdUser.id,
+          username: createdUser.username,
+          role: createdUser.role,
+          studentId: createdStudent.id,
+          teacherId: null,
+        };
+      });
+
+      return { status: 'created', user };
+    } catch (error: unknown) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        return { status: 'username-taken' };
+      }
+
+      throw error;
+    }
+  }
+
+  async login(username: string): Promise<LoginResult> {
+    try {
+      const user = await this.prisma.user.findUniqueOrThrow({
+        where: {
+          username: username.toLowerCase(),
         },
         select: {
           id: true,
           username: true,
+          passwordHash: true,
           role: true,
-        },
-      });
-
-      const createdStudent = await tx.student.create({
-        data: {
-          name: dto.name,
-          userId: createdUser.id,
-        },
-        select: {
-          id: true,
+          student: {
+            select: {
+              id: true,
+            },
+          },
+          teacher: {
+            select: {
+              id: true,
+            },
+          },
         },
       });
 
       return {
-        id: createdUser.id,
-        username: createdUser.username,
-        role: createdUser.role,
-        studentId: createdStudent.id,
-        teacherId: null,
+        status: 'authenticated',
+        user: {
+          id: user.id,
+          username: user.username,
+          passwordHash: user.passwordHash,
+          role: user.role,
+          studentId: user.student?.id ?? null,
+          teacherId: user.teacher?.id ?? null,
+        },
       };
-    });
+    } catch (error: unknown) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        return { status: 'user-not-found' };
+      }
 
-    return user;
-  }
-
-  async login(username: string): Promise<LoginResponse> {
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: {
-        username: username.toLowerCase(),
-      },
-      select: {
-        id: true,
-        username: true,
-        passwordHash: true,
-        role: true,
-        student: {
-          select: {
-            id: true,
-          },
-        },
-        teacher: {
-          select: {
-            id: true,
-          },
-        },
-      },
-    });
-
-    return {
-      id: user.id,
-      username: user.username,
-      passwordHash: user.passwordHash,
-      role: user.role,
-      studentId: user.student?.id ?? null,
-      teacherId: user.teacher?.id ?? null,
-    };
+      throw error;
+    }
   }
 
   async deleteUser(userId: string): Promise<void> {

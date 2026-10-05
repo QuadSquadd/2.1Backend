@@ -13,7 +13,6 @@ import {
   type AddRatingResult,
   type IReadingListRepository,
 } from './Repo/IReadingList.repository.js';
-import { Types } from 'mongoose';
 import type { AddRatingDto } from './Models/DTO/AddRatingDto.js';
 
 @Injectable()
@@ -37,15 +36,13 @@ export class ReadingListService {
     studentId: string,
     literatureId: string,
   ): Promise<ReadingListDocument> {
-    if (!Types.ObjectId.isValid(literatureId)) {
-      throw new BadRequestException('Invalid literature ID');
-    }
-
     const result = await this.repo.addLiterature(studentId, literatureId);
 
     switch (result.status) {
       case 'added':
         return result.readingList;
+      case 'invalid-literature-id':
+        throw new BadRequestException('Invalid literature ID');
       case 'reading-list-not-found':
         throw new NotFoundException('Reading list not found');
       case 'literature-not-found':
@@ -61,15 +58,13 @@ export class ReadingListService {
     studentId: string,
     literatureId: string,
   ): Promise<ReadingListDocument> {
-    if (!Types.ObjectId.isValid(literatureId)) {
-      throw new BadRequestException('Invalid literature ID');
-    }
-
     const result = await this.repo.removeLiterature(studentId, literatureId);
 
     switch (result.status) {
       case 'removed':
         return result.readingList;
+      case 'invalid-literature-id':
+        throw new BadRequestException('Invalid literature ID');
       case 'reading-list-not-found':
         throw new NotFoundException('Reading list not found');
       case 'literature-not-in-list':
@@ -83,10 +78,6 @@ export class ReadingListService {
   ): Promise<ReadingListDocument> {
     if (!studentId) {
       throw new ForbiddenException('Student ID is missing from the access token');
-    }
-
-    if (!Types.ObjectId.isValid(dto.literatureId)) {
-      throw new BadRequestException('literatureId must be a valid MongoDB ObjectId');
     }
 
     if (
@@ -118,6 +109,8 @@ export class ReadingListService {
     switch (result.status) {
       case 'rated':
         return result.readingList;
+      case 'invalid-literature-id':
+        throw new BadRequestException('literatureId is invalid');
       case 'reading-list-not-found':
         throw new NotFoundException('Reading list not found');
       case 'literature-not-in-list':

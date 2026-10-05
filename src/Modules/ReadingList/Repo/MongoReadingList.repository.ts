@@ -47,6 +47,10 @@ export class MongoReadingListRepository
     studentId: string,
     literatureId: string,
   ): Promise<AddLiteratureResult> {
+    if (!Types.ObjectId.isValid(literatureId)) {
+      return { status: 'invalid-literature-id' };
+    }
+
     const literatureObjectId = new Types.ObjectId(literatureId);
     const literature = await this.literatureModel.exists({
       _id: literatureObjectId,
@@ -96,6 +100,10 @@ export class MongoReadingListRepository
     studentId: string,
     literatureId: string,
   ): Promise<RemoveLiteratureResult> {
+    if (!Types.ObjectId.isValid(literatureId)) {
+      return { status: 'invalid-literature-id' };
+    }
+
     const literatureObjectId = new Types.ObjectId(literatureId);
     const readingList = await this.readingListModel
       .findOneAndUpdate(
@@ -136,6 +144,10 @@ export class MongoReadingListRepository
     rating: number | undefined,
     read: boolean,
   ): Promise<AddRatingResult> {
+    if (!Types.ObjectId.isValid(literatureId)) {
+      return { status: 'invalid-literature-id' };
+    }
+
     const literatureObjectId = new Types.ObjectId(literatureId);
     const update: Record<string, Record<string, unknown>> = {
       $set: { 'items.$.read': read },

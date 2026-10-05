@@ -6,9 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
-import { Prisma } from '../../Database/Prisma/Generated/client.js';
 import { TEACHER_REPO } from './Repo/ITeacher.repository.js';
-import type { ITeacherRepository } from './Repo/ITeacher.repository.js';
+import type {
+  CreateTeacherResult,
+  ITeacherRepository,
+} from './Repo/ITeacher.repository.js';
 import type { Teacher } from './Models/Teacher.js';
 import type { CreateTeacherDto } from './Models/DTO/CreateTeacherDto.js';
 
@@ -40,17 +42,17 @@ export class TeacherService {
   async createTeacher(dto: CreateTeacherDto): Promise<Teacher> {
     dto.password = await bcrypt.hash(dto.password, 12);
 
+    let result: CreateTeacherResult;
     try {
-      return await this.repo.createTeacher(dto);
-    } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Username is al in gebruik');
-      }
-
+      result = await this.repo.createTeacher(dto);
+    } catch {
       throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
     }
+
+    if (result.status === 'username-taken') {
+      throw new ConflictException('Username is al in gebruik');
+    }
+
+    return result.teacher;
   }
 }

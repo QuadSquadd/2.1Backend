@@ -1,8 +1,7 @@
 import { Injectable, Inject, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { STUDENT_REPO } from './Repo/IStudent.repository.js';
-import type { IStudentRepository } from './Repo/IStudent.repository.js';
+import type { IStudentRepository, SetTeacherResult } from './Repo/IStudent.repository.js';
 import { SetTeacherDto } from './Model/DTO/SetTeacherDto.js';
-import { Prisma } from '../../Database/Prisma/Generated/client.js';
 import { Student } from './Model/Student.js';
 
 @Injectable()
@@ -13,27 +12,22 @@ export class StudentService {
   ){}
 
   async setTeacher(dto: SetTeacherDto): Promise<string> {
+    let result: SetTeacherResult;
     try {
-      return await this.repo.setTeacher(dto);
-    } catch (error: unknown) {
-      // Is denk ik niet mogelijk om Token te hebben en geen student object in db te hebben
-      // Student rol wordt automatisch gegeven bij het aanmaken van account
-      // if (
-      //   error instanceof Prisma.PrismaClientKnownRequestError &&
-      //   error.code === 'P2025'
-      // ) {
-      //   throw new NotFoundException('Student niet gevonden');
-      // }
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2003'
-      ) {
-        throw new NotFoundException('Leraar niet gevonden');
-      }
-
+      result = await this.repo.setTeacher(dto);
+    } catch {
       throw new InternalServerErrorException(
         'Er is een onverwachte fout opgetreden',
       );
+    }
+
+    switch (result.status) {
+      case 'assigned':
+        return result.studentId;
+      case 'student-not-found':
+        throw new NotFoundException('Student niet gevonden');
+      case 'teacher-not-found':
+        throw new NotFoundException('Leraar niet gevonden');
     }
   }
 

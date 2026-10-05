@@ -5,9 +5,12 @@ import {
   InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Prisma } from '../../Database/Prisma/Generated/client.js';
 import { AUTH_REPO } from './Repo/IAuth.repository.js';
-import type { IAuthRepository } from './Repo/IAuth.repository.js';
+import type {
+  IAuthRepository,
+  CreateUserResult,
+  LoginResult,
+} from './Repo/IAuth.repository.js';
 import { UserDto } from './Models/DTO/UserDto.js';
 import bcrypt from "bcrypt";
 import { AuthResponse } from './Models/Response/AuthResponse.js';
@@ -29,21 +32,19 @@ export class AuthService {
   ) { }
 
   async login(dto: LoginDto): Promise<AuthResponse> {
-    let response: LoginResponse;
+    let result: LoginResult;
 
     try {
-      response = await this.repo.login(dto.username);
-    } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
-        throw new UnauthorizedException('Ongeldige gebruikersnaam of wachtwoord');
-      }
-
+      result = await this.repo.login(dto.username);
+    } catch {
       throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
     }
 
+    if (result.status === 'user-not-found') {
+      throw new UnauthorizedException('Ongeldige gebruikersnaam of wachtwoord');
+    }
+
+    const response: LoginResponse = result.user;
     const isValid = await bcrypt.compare(dto.password, response.passwordHash);
 
     if (!isValid) {
@@ -69,31 +70,31 @@ export class AuthService {
   async createUser(dto: UserDto): Promise<AuthResponse> {
     dto.password = await bcrypt.hash(dto.password, 12)
 
-    let response: RegisterResponse | undefined;
+    let result: CreateUserResult;
 
     try {
-      response = await this.repo.createUser(dto);
+      result = await this.repo.createUser(dto);
+    } catch {
+      throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
+    }
 
+    if (result.status === 'username-taken') {
+      throw new ConflictException('Gebruikersnaam al in gebruik');
+    }
+
+    const response: RegisterResponse = result.user;
+
+    try {
       if (!response.studentId) {
         throw new InternalServerErrorException('Fout bij gebruiker aanmaken');
       }
 
       await this.readingListRepo.createReadingList(response.studentId);
-      
-    } catch (error: unknown) {
-      if (response) {
-        console.error('Creating reading list failed:', error);
-        await this.repo.deleteUser(response.id)
-        throw new InternalServerErrorException('Fout bij leeslijst aanmaken')
-      } 
 
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Gebruikersnaam al in gebruik');
-      }
-      else { throw new InternalServerErrorException('Er is een onverwachte fout opgetreden') }
+    } catch (error: unknown) {
+      console.error('Creating reading list failed:', error);
+      await this.repo.deleteUser(response.id)
+      throw new InternalServerErrorException('Fout bij leeslijst aanmaken')
     }
 
     const payload = {

@@ -4,17 +4,20 @@ export const READINGLIST_REPO = Symbol('READINGLIST_REPOSITORY');
 
 export type AddLiteratureResult =
   | { status: 'added'; readingList: ReadingListDocument }
+  | { status: 'invalid-literature-id' }
   | { status: 'reading-list-not-found' }
   | { status: 'literature-not-found' }
   | { status: 'already-added' };
 
 export type RemoveLiteratureResult =
   | { status: 'removed'; readingList: ReadingListDocument }
+  | { status: 'invalid-literature-id' }
   | { status: 'reading-list-not-found' }
   | { status: 'literature-not-in-list' };
 
 export type AddRatingResult =
   | { status: 'rated'; readingList: ReadingListDocument }
+  | { status: 'invalid-literature-id' }
   | { status: 'reading-list-not-found' }
   | { status: 'literature-not-in-list' };
 
