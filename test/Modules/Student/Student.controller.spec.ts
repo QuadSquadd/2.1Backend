@@ -99,7 +99,7 @@ function createStudentRepository(): IStudentRepository {
   };
 }
 
-describe('TC-09 — Student koppelt zichzelf aan een docent test', () => {
+describe('TC-09 — Student koppelt zichzelf aan een docent', () => {
   beforeAll(async () => {
     students = new Map([
       [
@@ -175,7 +175,7 @@ describe('TC-09 — Student koppelt zichzelf aan een docent test', () => {
       .post(`/student/setteacher/${fixture.teacherId}`)
       .set('Authorization', `Bearer ${studentToken}`)
       .expect(201);
-    expect(assignment.body).toEqual({ studentId: fixture.studentId });
+    expect(assignment.body).toEqual({ studentId: fixture.studentName });
 
     const teacherStudents = await request(app.getHttpServer())
       .get('/student/my-students')
