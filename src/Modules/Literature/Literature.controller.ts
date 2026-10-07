@@ -21,7 +21,7 @@ export class LiteratureController {
   @ApiInternalServerErrorResponse({ description: 'Unexpected server error', type: ApiErrorResponseDto })
   @Get()
   async getLiterature(): Promise<LiteratureDocument[]> {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    // await new Promise((resolve) => setTimeout(resolve, 1500));
     return this.literatureService.getLiterature();
   }
 }
