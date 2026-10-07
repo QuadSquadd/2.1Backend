@@ -99,7 +99,7 @@ function createStudentRepository(): IStudentRepository {
   };
 }
 
-describe('TC-09 — Student koppelt zichzelf aan een docent', () => {
+describe('TC-09 — Student koppelt zichzelf aan een docent test', () => {
   beforeAll(async () => {
     students = new Map([
       [
