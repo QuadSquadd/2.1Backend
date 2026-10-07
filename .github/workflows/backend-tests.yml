@@ -30,6 +30,23 @@ jobs:
       - name: Run unit tests
         run: npm test -- --reporter=verbose
 
+  merge-to-main:
+    name: Merge dev into main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Fast-forward main to tested commit
+        run: git push origin "${GITHUB_SHA}:refs/heads/main"
+
   build:
     name: Build
     runs-on: ubuntu-latest
