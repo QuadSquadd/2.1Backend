@@ -3,6 +3,7 @@ import { STUDENT_REPO } from './Repo/IStudent.repository.js';
 import type { IStudentRepository, SetTeacherResult } from './Repo/IStudent.repository.js';
 import { SetTeacherDto } from './Model/DTO/SetTeacherDto.js';
 import { Student } from './Model/Student.js';
+import type { SetTeacherResponse } from './Model/Response/SetTeacherResponse.js';
 
 @Injectable()
 export class StudentService {
@@ -11,7 +12,7 @@ export class StudentService {
     private readonly repo: IStudentRepository,
   ){}
 
-  async setTeacher(dto: SetTeacherDto): Promise<string> {
+  async setTeacher(dto: SetTeacherDto): Promise<SetTeacherResponse> {
     let result: SetTeacherResult;
     try {
       result = await this.repo.setTeacher(dto);
@@ -23,7 +24,7 @@ export class StudentService {
 
     switch (result.status) {
       case 'assigned':
-        return result.studentId;
+        return { studentId: result.studentId };
       case 'student-not-found':
         throw new NotFoundException('Student niet gevonden');
       case 'teacher-not-found':

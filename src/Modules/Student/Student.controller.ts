@@ -5,6 +5,7 @@ import type { AuthenticatedRequest } from '../Auth/Guards/AuthenticatedRequest.j
 import { Roles } from '../Auth/Guards/Decorators/Roles.Decorator.js';
 import { RolesGuard } from '../Auth/Guards/Roles.Guard.js';
 import { Student } from './Model/Student.js';
+import { SetTeacherResponse } from './Model/Response/SetTeacherResponse.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
 import {
   ApiBadRequestResponse,
@@ -48,7 +49,7 @@ export class StudentController {
   }
 
   @ApiOperation({ operationId: 'assignTeacherToStudent' })
-  @ApiCreatedResponse({ description: 'Teacher assigned to student', type: String })
+  @ApiCreatedResponse({ description: 'Teacher assigned to student', type: SetTeacherResponse })
   @ApiBadRequestResponse({ description: 'Teacher ID must be a UUID', type: ApiErrorResponseDto })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid access token', type: ApiErrorResponseDto })
   @ApiForbiddenResponse({ description: 'Student role required', type: ApiErrorResponseDto })
@@ -61,7 +62,7 @@ export class StudentController {
     @Req() request: AuthenticatedRequest,
     @Param('teacherId', new ParseUUIDPipe({ version: '4' })) 
     teacherId: string,
-  ): Promise<string> {
+  ): Promise<SetTeacherResponse> {
     const dto: SetTeacherDto = {
       userId: request.user.sub,
       teacherId,
