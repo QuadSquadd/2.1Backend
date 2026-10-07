@@ -175,7 +175,7 @@ describe('TC-09 — Student koppelt zichzelf aan een docent', () => {
       .post(`/student/setteacher/${fixture.teacherId}`)
       .set('Authorization', `Bearer ${studentToken}`)
       .expect(201);
-    expect(assignment.body).toEqual({ studentId: fixture.studentName });
+    expect(assignment.body).toEqual({ studentId: fixture.studentId });
 
     const teacherStudents = await request(app.getHttpServer())
       .get('/student/my-students')
