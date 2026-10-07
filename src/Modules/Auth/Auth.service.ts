@@ -4,6 +4,7 @@ import {
   Inject,
   InternalServerErrorException,
   UnauthorizedException,
+  Logger,
 } from '@nestjs/common';
 import { AUTH_REPO } from './Repo/IAuth.repository.js';
 import type {
@@ -30,6 +31,8 @@ export class AuthService {
     private readonly readingListRepo: IReadingListRepository,
     private readonly jwtService: JwtService,
   ) { }
+
+  private readonly logger = new Logger(AuthService.name);
 
   async login(dto: LoginDto): Promise<AuthResponse> {
     let result: LoginResult;
@@ -92,7 +95,8 @@ export class AuthService {
       await this.readingListRepo.createReadingList(response.studentId);
 
     } catch (error: unknown) {
-      console.error('Creating reading list failed:', error);
+      this.logger.error('Creating reading list failed', error);
+
       await this.repo.deleteUser(response.id)
       throw new InternalServerErrorException('Fout bij leeslijst aanmaken')
     }
