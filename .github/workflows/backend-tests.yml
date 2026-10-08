@@ -164,7 +164,7 @@ jobs:
               echo "Backend is ready."
               cat "$RUNNER_TEMP/backend-e2e.log"
               cd frontend
-              npm run test:e2e
+              npm run test:e2ebe
               exit $?
             fi
 
