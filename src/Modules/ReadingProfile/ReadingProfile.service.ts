@@ -54,9 +54,10 @@ export class ReadingProfileService {
         ([question, answer]) => hasText(question) && hasText(answer),
       ); //check if all answers have text questions and answers
 
-    const hasRequiredAnswerKeys = requiredAnswerKeys.every((key) =>
-      Object.prototype.hasOwnProperty.call(profile.answers, key)
-    && Object.keys(profile.answers).length === requiredAnswerKeys.length
+    const hasRequiredAnswerKeys = requiredAnswerKeys.every(
+      (key) =>
+        Object.prototype.hasOwnProperty.call(profile.answers, key) &&
+        Object.keys(profile.answers).length === requiredAnswerKeys.length,
     ); //check if all required answer keys are present
     if (
       !hasText(profile.readingLevel) ||
@@ -68,7 +69,9 @@ export class ReadingProfileService {
     ) {
       throw new BadRequestException('Geen lege velden toegestaan');
     } else if (!hasRequiredAnswerKeys) {
-      throw new BadRequestException('Alle vereiste antwoorden moeten aanwezig zijn');
+      throw new BadRequestException(
+        'Alle vereiste antwoorden moeten aanwezig zijn',
+      );
     }
 
     try {

@@ -17,9 +17,7 @@ import type {
 } from './IReadingList.repository.js';
 
 @Injectable()
-export class MongoReadingListRepository
-  implements IReadingListRepository
-{
+export class MongoReadingListRepository implements IReadingListRepository {
   constructor(
     @InjectModel(ReadingList.name)
     private readonly readingListModel: Model<ReadingListDocument>,
@@ -27,9 +25,7 @@ export class MongoReadingListRepository
     private readonly literatureModel: Model<LiteratureDocument>,
   ) {}
 
-  async getReadingList(
-    studentId: string,
-  ): Promise<ReadingListDocument | null> {
+  async getReadingList(studentId: string): Promise<ReadingListDocument | null> {
     return this.readingListModel
       .findOne({ studentId })
       .populate('items.literatureId')

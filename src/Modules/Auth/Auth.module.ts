@@ -15,10 +15,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         signOptions: {
           expiresIn: '6000s',
         },
-      })
-    })
-    ],
+      }),
+    }),
+  ],
   controllers: [AuthController],
   providers: [AuthService],
 })
-export class AuthModule {}  
+export class AuthModule {}

@@ -7,7 +7,10 @@ import request from 'supertest';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { AuthController } from '../../../src/Modules/Auth/Auth.controller.js';
 import { AuthGuard } from '../../../src/Modules/Auth/Guards/Auth.Guard.js';
-import type { IAuthRepository, LoginResult } from '../../../src/Modules/Auth/Repo/IAuth.repository.js';
+import type {
+  IAuthRepository,
+  LoginResult,
+} from '../../../src/Modules/Auth/Repo/IAuth.repository.js';
 import { AUTH_REPO } from '../../../src/Modules/Auth/Repo/IAuth.repository.js';
 import type { LoginResponse } from '../../../src/Modules/Auth/Models/Response/LoginResponse.js';
 import { AuthService } from '../../../src/Modules/Auth/Auth.service.js';
@@ -116,14 +119,12 @@ describe('TC-09 — Student koppelt zichzelf aan een docent', () => {
 
     const authRepository: IAuthRepository = {
       createUser: vi.fn<IAuthRepository['createUser']>(),
-      login: vi.fn(
-        async (username): Promise<LoginResult> => {
-          const user = users.get(username);
-          return user
-            ? { status: 'authenticated', user }
-            : { status: 'user-not-found' };
-        },
-      ),
+      login: vi.fn(async (username): Promise<LoginResult> => {
+        const user = users.get(username);
+        return user
+          ? { status: 'authenticated', user }
+          : { status: 'user-not-found' };
+      }),
       deleteUser: vi.fn<IAuthRepository['deleteUser']>(),
     };
 

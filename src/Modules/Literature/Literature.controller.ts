@@ -16,9 +16,19 @@ export class LiteratureController {
   constructor(private readonly literatureService: LiteratureService) {}
 
   @ApiOperation({ operationId: 'getLiterature' })
-  @ApiOkResponse({ description: 'Literature retrieved', type: Literature, isArray: true })
-  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected server error', type: ApiErrorResponseDto })
+  @ApiOkResponse({
+    description: 'Literature retrieved',
+    type: Literature,
+    isArray: true,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid access token',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected server error',
+    type: ApiErrorResponseDto,
+  })
   @Get()
   async getLiterature(): Promise<LiteratureDocument[]> {
     await new Promise((resolve) => setTimeout(resolve, 1500));

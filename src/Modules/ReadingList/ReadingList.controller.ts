@@ -10,7 +10,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ReadingListService } from './ReadingList.service.js';
-import { ReadingList, type ReadingListDocument } from './Models/ReadingList.schema.js';
+import {
+  ReadingList,
+  type ReadingListDocument,
+} from './Models/ReadingList.schema.js';
 import { StudentAccessGuard } from '../Auth/Guards/StudentAccess.Guard.js';
 import { ChangeLiteratureDto } from './Models/DTO/ChangeLiteratureDto.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
@@ -38,28 +41,64 @@ export class ReadingListController {
 
   @ApiOperation({ operationId: 'getReadingList' })
   @ApiOkResponse({ description: 'Reading list retrieved', type: ReadingList })
-  @ApiBadRequestResponse({ description: 'Student ID must be a UUID', type: ApiErrorResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token', type: ApiErrorResponseDto })
-  @ApiForbiddenResponse({ description: 'No access to this student reading list', type: ApiErrorResponseDto })
-  @ApiNotFoundResponse({ description: 'Reading list not found', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected server error', type: ApiErrorResponseDto })
+  @ApiBadRequestResponse({
+    description: 'Student ID must be a UUID',
+    type: ApiErrorResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid access token',
+    type: ApiErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'No access to this student reading list',
+    type: ApiErrorResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Reading list not found',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected server error',
+    type: ApiErrorResponseDto,
+  })
   @Get(':studentId')
   @UseGuards(StudentAccessGuard)
   getReadingList(
-    @Param('studentId', new ParseUUIDPipe({ version: '4' })) 
+    @Param('studentId', new ParseUUIDPipe({ version: '4' }))
     studentId: string,
   ): Promise<ReadingListDocument> {
     return this.readingListService.getReadingList(studentId);
   }
 
   @ApiOperation({ operationId: 'addLiteratureToReadingList' })
-  @ApiCreatedResponse({ description: 'Literature added to reading list', type: ReadingList })
-  @ApiBadRequestResponse({ description: 'Invalid student ID or literature ID', type: ApiErrorResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token', type: ApiErrorResponseDto })
-  @ApiForbiddenResponse({ description: 'No access to this student reading list', type: ApiErrorResponseDto })
-  @ApiNotFoundResponse({ description: 'Reading list or literature not found', type: ApiErrorResponseDto })
-  @ApiConflictResponse({ description: 'Literature is already in the reading list', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected server error', type: ApiErrorResponseDto })
+  @ApiCreatedResponse({
+    description: 'Literature added to reading list',
+    type: ReadingList,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid student ID or literature ID',
+    type: ApiErrorResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid access token',
+    type: ApiErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'No access to this student reading list',
+    type: ApiErrorResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Reading list or literature not found',
+    type: ApiErrorResponseDto,
+  })
+  @ApiConflictResponse({
+    description: 'Literature is already in the reading list',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected server error',
+    type: ApiErrorResponseDto,
+  })
   @Post(':studentId/items')
   @UseGuards(StudentAccessGuard)
   addLiterature(
@@ -67,19 +106,34 @@ export class ReadingListController {
     studentId: string,
     @Body() dto: ChangeLiteratureDto,
   ): Promise<ReadingListDocument> {
-    return this.readingListService.addLiterature(
-      studentId,
-      dto.literatureId,
-    );
+    return this.readingListService.addLiterature(studentId, dto.literatureId);
   }
 
   @ApiOperation({ operationId: 'addRatingToLiterature' })
-  @ApiCreatedResponse({ description: 'Rating added to literature', type: ReadingList })
-  @ApiBadRequestResponse({ description: 'Invalid literature ID, rating, or read value', type: ApiErrorResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token', type: ApiErrorResponseDto })
-  @ApiForbiddenResponse({ description: 'Student ID missing from access token', type: ApiErrorResponseDto })
-  @ApiNotFoundResponse({ description: 'Reading list or literature item not found', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected server error', type: ApiErrorResponseDto })
+  @ApiCreatedResponse({
+    description: 'Rating added to literature',
+    type: ReadingList,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid literature ID, rating, or read value',
+    type: ApiErrorResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid access token',
+    type: ApiErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'Student ID missing from access token',
+    type: ApiErrorResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Reading list or literature item not found',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected server error',
+    type: ApiErrorResponseDto,
+  })
   @Post()
   @UseGuards(RolesGuard)
   @Roles('STUDENT')
@@ -91,12 +145,30 @@ export class ReadingListController {
   }
 
   @ApiOperation({ operationId: 'removeLiteratureFromReadingList' })
-  @ApiOkResponse({ description: 'Literature removed from reading list', type: ReadingList })
-  @ApiBadRequestResponse({ description: 'Invalid student ID or literature ID', type: ApiErrorResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Missing or invalid access token', type: ApiErrorResponseDto })
-  @ApiForbiddenResponse({ description: 'No access to this student reading list', type: ApiErrorResponseDto })
-  @ApiNotFoundResponse({ description: 'Reading list or literature not found', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected server error', type: ApiErrorResponseDto })
+  @ApiOkResponse({
+    description: 'Literature removed from reading list',
+    type: ReadingList,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid student ID or literature ID',
+    type: ApiErrorResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid access token',
+    type: ApiErrorResponseDto,
+  })
+  @ApiForbiddenResponse({
+    description: 'No access to this student reading list',
+    type: ApiErrorResponseDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'Reading list or literature not found',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected server error',
+    type: ApiErrorResponseDto,
+  })
   @Delete(':studentId/items')
   @UseGuards(StudentAccessGuard)
   removeLiterature(
@@ -106,7 +178,7 @@ export class ReadingListController {
   ): Promise<ReadingListDocument> {
     return this.readingListService.removeLiterature(
       studentId,
-      dto.literatureId
-    )
+      dto.literatureId,
+    );
   }
 }

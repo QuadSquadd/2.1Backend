@@ -6,7 +6,11 @@ export type LiteratureDocument = HydratedDocument<Literature>;
 
 @Schema({ versionKey: false })
 export class Literature {
-  @ApiProperty({ type: String, description: 'MongoDB ObjectId', example: '66f2a8c7e4b91d3a12ab45cd' })
+  @ApiProperty({
+    type: String,
+    description: 'MongoDB ObjectId',
+    example: '66f2a8c7e4b91d3a12ab45cd',
+  })
   _id!: Types.ObjectId;
 
   @ApiProperty()

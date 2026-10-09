@@ -141,13 +141,16 @@ describe('TC-08 StudentAccessGuard', () => {
 
     await expect(
       guard.canActivate(
-        createContext({
-          sub: 'user-student-a',
-          username: 'student-a',
-          role: 'STUDENT',
-          studentId,
-          teacherId: null,
-        }, null),
+        createContext(
+          {
+            sub: 'user-student-a',
+            username: 'student-a',
+            role: 'STUDENT',
+            studentId,
+            teacherId: null,
+          },
+          null,
+        ),
       ),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });

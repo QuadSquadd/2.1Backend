@@ -31,9 +31,11 @@ import { ReadingListModule } from './Modules/ReadingList/ReadingList.module.js';
       }),
     }),
   ],
-  providers: [{
-    provide: APP_GUARD,
-    useClass: AuthGuard,
-  }]
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+  ],
 })
-export class AppModule { }
+export class AppModule {}

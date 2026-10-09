@@ -20,10 +20,19 @@ export class AuthController {
 
   @Public()
   @ApiOperation({ operationId: 'registerStudent' })
-  @ApiCreatedResponse({ description: 'Student account created', type: AuthResponse })
-  @ApiConflictResponse({ description: 'Username is already in use', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected registration error', type: ApiErrorResponseDto })
-  @Post("/register")
+  @ApiCreatedResponse({
+    description: 'Student account created',
+    type: AuthResponse,
+  })
+  @ApiConflictResponse({
+    description: 'Username is already in use',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected registration error',
+    type: ApiErrorResponseDto,
+  })
+  @Post('/register')
   CreateUser(@Body() dto: UserDto): Promise<AuthResponse> {
     return this.authService.createUser(dto);
   }
@@ -31,11 +40,17 @@ export class AuthController {
   @Public()
   @ApiOperation({ operationId: 'loginUser' })
   @ApiOkResponse({ description: 'Login successful', type: AuthResponse })
-  @ApiUnauthorizedResponse({ description: 'Invalid username or password', type: ApiErrorResponseDto })
-  @ApiInternalServerErrorResponse({ description: 'Unexpected login error', type: ApiErrorResponseDto })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid username or password',
+    type: ApiErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Unexpected login error',
+    type: ApiErrorResponseDto,
+  })
   @HttpCode(HttpStatus.OK)
-  @Post("/login")
+  @Post('/login')
   Login(@Body() dto: LoginDto): Promise<AuthResponse> {
-    return this.authService.login(dto)
+    return this.authService.login(dto);
   }
 }

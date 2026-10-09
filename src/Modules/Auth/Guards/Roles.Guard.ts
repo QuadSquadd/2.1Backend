@@ -22,8 +22,7 @@ export class RolesGuard implements CanActivate {
     //   return true;
     // }
 
-    const request =
-      context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
     if (!requiredRoles.includes(request.user.role)) {
       throw new ForbiddenException('Onvoldoende rechten');

@@ -4,9 +4,9 @@ import type { UpsertReadingProfileDto } from '../Models/DTO/UpsertReadingProfile
 export const READINGPROFILE_REPO = Symbol('PROFIEL_REPOSITORY');
 
 export interface IReadingProfileRepository {
-    getProfile(studentId: string): Promise<ReadingProfileDocument | null>;
-    upsertReadingProfile(
-        studentId: string,
-        profile: UpsertReadingProfileDto,
-    ): Promise<ReadingProfileDocument>;
+  getProfile(studentId: string): Promise<ReadingProfileDocument | null>;
+  upsertReadingProfile(
+    studentId: string,
+    profile: UpsertReadingProfileDto,
+  ): Promise<ReadingProfileDocument>;
 }

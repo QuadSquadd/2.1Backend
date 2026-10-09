@@ -29,9 +29,11 @@ export class TeacherService {
     let teacher: Teacher | null;
 
     try {
-      teacher = await this.repo.getTeacherForStudent(studentId)
+      teacher = await this.repo.getTeacherForStudent(studentId);
     } catch {
-      throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
+      throw new InternalServerErrorException(
+        'Er is een onverwachte fout opgetreden',
+      );
     }
     if (!teacher) {
       throw new NotFoundException('Student heeft nog geen leraar gekoppeld');
@@ -46,7 +48,9 @@ export class TeacherService {
     try {
       result = await this.repo.createTeacher(dto);
     } catch {
-      throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
+      throw new InternalServerErrorException(
+        'Er is een onverwachte fout opgetreden',
+      );
     }
 
     if (result.status === 'username-taken') {

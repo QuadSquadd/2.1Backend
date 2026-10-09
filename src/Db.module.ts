@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { MongoLiteratureRepository } from './Modules/Literature/Repo/MongoLiterature.repository.js';
-import { LITERATURE_REPO } from './Modules/Literature/Repo/ILiterature.repository.js'
+import { LITERATURE_REPO } from './Modules/Literature/Repo/ILiterature.repository.js';
 import { AUTH_REPO } from './Modules/Auth/Repo/IAuth.repository.js';
 import { READINGPROFILE_REPO } from './Modules/ReadingProfile/Repo/IReadingProfile.repository.js';
 import { MongoReadingProfileRepository } from './Modules/ReadingProfile/Repo/MongoReadingProfile.repository.js';
@@ -11,11 +11,20 @@ import { PostStudentRepository } from './Modules/Student/Repo/PostStudent.reposi
 import { TEACHER_REPO } from './Modules/Teacher/Repo/ITeacher.repository.js';
 import { PostTeacherRepository } from './Modules/Teacher/Repo/PostTeacher.repository.js';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Literature, LiteratureSchema } from './Modules/Literature/Models/Literature.schema.js';
+import {
+  Literature,
+  LiteratureSchema,
+} from './Modules/Literature/Models/Literature.schema.js';
 import { MongoReadingListRepository } from './Modules/ReadingList/Repo/MongoReadingList.repository.js';
 import { READINGLIST_REPO } from './Modules/ReadingList/Repo/IReadingList.repository.js';
-import { ReadingList, ReadingListSchema } from './Modules/ReadingList/Models/ReadingList.schema.js';
-import { ReadingProfile, ReadingProfileSchema } from './Modules/ReadingProfile/Models/ReadingProfile.schema.js';
+import {
+  ReadingList,
+  ReadingListSchema,
+} from './Modules/ReadingList/Models/ReadingList.schema.js';
+import {
+  ReadingProfile,
+  ReadingProfileSchema,
+} from './Modules/ReadingProfile/Models/ReadingProfile.schema.js';
 
 @Global()
 @Module({
@@ -24,18 +33,18 @@ import { ReadingProfile, ReadingProfileSchema } from './Modules/ReadingProfile/M
       { name: Literature.name, schema: LiteratureSchema },
       { name: ReadingList.name, schema: ReadingListSchema },
       { name: ReadingProfile.name, schema: ReadingProfileSchema },
-    ])
+    ]),
   ],
   providers: [
     PrismaService,
 
     {
       provide: LITERATURE_REPO,
-      useClass: MongoLiteratureRepository
+      useClass: MongoLiteratureRepository,
     },
     {
       provide: READINGPROFILE_REPO,
-      useClass: MongoReadingProfileRepository
+      useClass: MongoReadingProfileRepository,
     },
     {
       provide: AUTH_REPO,
@@ -43,7 +52,7 @@ import { ReadingProfile, ReadingProfileSchema } from './Modules/ReadingProfile/M
     },
     {
       provide: STUDENT_REPO,
-      useClass: PostStudentRepository
+      useClass: PostStudentRepository,
     },
     {
       provide: TEACHER_REPO,
@@ -64,4 +73,4 @@ import { ReadingProfile, ReadingProfileSchema } from './Modules/ReadingProfile/M
     PrismaService,
   ],
 })
-export class DbModule { }
+export class DbModule {}

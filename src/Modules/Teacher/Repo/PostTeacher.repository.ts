@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { CreateTeacherResult, ITeacherRepository } from './ITeacher.repository.js';
+import type {
+  CreateTeacherResult,
+  ITeacherRepository,
+} from './ITeacher.repository.js';
 import { PrismaService } from '../../../Database/Prisma/prisma.service.js';
 import type { Teacher } from '../Models/Teacher.js';
 import type { CreateTeacherDto } from '../Models/DTO/CreateTeacherDto.js';

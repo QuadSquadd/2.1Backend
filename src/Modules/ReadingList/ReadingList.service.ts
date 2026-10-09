@@ -20,7 +20,7 @@ export class ReadingListService {
   constructor(
     @Inject(READINGLIST_REPO)
     private readonly repo: IReadingListRepository,
-  ) { }
+  ) {}
 
   async getReadingList(studentId: string): Promise<ReadingListDocument> {
     const readingList = await this.repo.getReadingList(studentId);
@@ -77,7 +77,9 @@ export class ReadingListService {
     dto: AddRatingDto,
   ): Promise<ReadingListDocument> {
     if (!studentId) {
-      throw new ForbiddenException('Student ID is missing from the access token');
+      throw new ForbiddenException(
+        'Student ID is missing from the access token',
+      );
     }
 
     if (
@@ -87,13 +89,15 @@ export class ReadingListService {
         dto.rating < 1 ||
         dto.rating > 5)
     ) {
-      throw new BadRequestException('rating must be an integer between 1 and 5');
+      throw new BadRequestException(
+        'rating must be an integer between 1 and 5',
+      );
     }
 
     if (typeof dto.read !== 'boolean') {
       throw new BadRequestException('read must be a boolean');
     }
-    
+
     let result: AddRatingResult;
     try {
       result = await this.repo.addRating(

@@ -1,7 +1,4 @@
-import {
-  ExecutionContext,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Reflector } from '@nestjs/core';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -41,9 +38,9 @@ describe('TC-10 AuthGuard', () => {
   it('weigert toegang zonder token', async () => {
     const request: TestRequest = { headers: {} };
 
-    await expect(guard.canActivate(createContext(request))).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(
+      guard.canActivate(createContext(request)),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(request.user).toBeUndefined();
   });
 
@@ -52,9 +49,9 @@ describe('TC-10 AuthGuard', () => {
       headers: { authorization: 'Bearer geen-geldig-token' },
     };
 
-    await expect(guard.canActivate(createContext(request))).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(
+      guard.canActivate(createContext(request)),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(request.user).toBeUndefined();
   });
 
@@ -67,9 +64,9 @@ describe('TC-10 AuthGuard', () => {
       headers: { authorization: `Bearer ${expiredToken}` },
     };
 
-    await expect(guard.canActivate(createContext(request))).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(
+      guard.canActivate(createContext(request)),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(request.user).toBeUndefined();
   });
 
@@ -84,18 +81,23 @@ describe('TC-10 AuthGuard', () => {
       studentId: null,
       teacherId,
     },
-  ])('accepteert een geldig $role-token en bewaart de claims op het request', async (claims) => {
-    const payload = {
-      sub: `${claims.role.toLowerCase()}-user`,
-      username: `${claims.role.toLowerCase()}-test`,
-      ...claims,
-    };
-    const token = await jwtService.signAsync(payload);
-    const request: TestRequest = {
-      headers: { authorization: `Bearer ${token}` },
-    };
+  ])(
+    'accepteert een geldig $role-token en bewaart de claims op het request',
+    async (claims) => {
+      const payload = {
+        sub: `${claims.role.toLowerCase()}-user`,
+        username: `${claims.role.toLowerCase()}-test`,
+        ...claims,
+      };
+      const token = await jwtService.signAsync(payload);
+      const request: TestRequest = {
+        headers: { authorization: `Bearer ${token}` },
+      };
 
-    await expect(guard.canActivate(createContext(request))).resolves.toBe(true);
-    expect(request.user).toMatchObject(payload);
-  });
+      await expect(guard.canActivate(createContext(request))).resolves.toBe(
+        true,
+      );
+      expect(request.user).toMatchObject(payload);
+    },
+  );
 });

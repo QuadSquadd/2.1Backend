@@ -13,7 +13,7 @@ import type {
   LoginResult,
 } from './Repo/IAuth.repository.js';
 import { UserDto } from './Models/DTO/UserDto.js';
-import bcrypt from "bcrypt";
+import bcrypt from 'bcrypt';
 import { AuthResponse } from './Models/Response/AuthResponse.js';
 import { JwtService } from '@nestjs/jwt';
 import { LoginResponse } from './Models/Response/LoginResponse.js';
@@ -30,7 +30,7 @@ export class AuthService {
     @Inject(READINGLIST_REPO)
     private readonly readingListRepo: IReadingListRepository,
     private readonly jwtService: JwtService,
-  ) { }
+  ) {}
 
   private readonly logger = new Logger(AuthService.name);
 
@@ -40,7 +40,9 @@ export class AuthService {
     try {
       result = await this.repo.login(dto.username);
     } catch {
-      throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
+      throw new InternalServerErrorException(
+        'Er is een onverwachte fout opgetreden',
+      );
     }
 
     if (result.status === 'user-not-found') {
@@ -51,7 +53,7 @@ export class AuthService {
     const isValid = await bcrypt.compare(dto.password, response.passwordHash);
 
     if (!isValid) {
-      throw new UnauthorizedException('Ongeldige gebruikersnaam of wachtwoord')
+      throw new UnauthorizedException('Ongeldige gebruikersnaam of wachtwoord');
     }
 
     const payload = {
@@ -71,14 +73,16 @@ export class AuthService {
   }
 
   async createUser(dto: UserDto): Promise<AuthResponse> {
-    dto.password = await bcrypt.hash(dto.password, 12)
+    dto.password = await bcrypt.hash(dto.password, 12);
 
     let result: CreateUserResult;
 
     try {
       result = await this.repo.createUser(dto);
     } catch {
-      throw new InternalServerErrorException('Er is een onverwachte fout opgetreden');
+      throw new InternalServerErrorException(
+        'Er is een onverwachte fout opgetreden',
+      );
     }
 
     if (result.status === 'username-taken') {
@@ -93,12 +97,11 @@ export class AuthService {
       }
 
       await this.readingListRepo.createReadingList(response.studentId);
-
     } catch (error: unknown) {
       this.logger.error('Creating reading list failed', error);
 
-      await this.repo.deleteUser(response.id)
-      throw new InternalServerErrorException('Fout bij leeslijst aanmaken')
+      await this.repo.deleteUser(response.id);
+      throw new InternalServerErrorException('Fout bij leeslijst aanmaken');
     }
 
     const payload = {

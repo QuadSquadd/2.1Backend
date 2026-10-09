@@ -1,16 +1,24 @@
-import { Injectable, Inject, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Inject,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { STUDENT_REPO } from './Repo/IStudent.repository.js';
-import type { IStudentRepository, SetTeacherResult } from './Repo/IStudent.repository.js';
+import type {
+  IStudentRepository,
+  SetTeacherResult,
+} from './Repo/IStudent.repository.js';
 import { SetTeacherDto } from './Model/DTO/SetTeacherDto.js';
 import { Student } from './Model/Student.js';
 import type { SetTeacherResponse } from './Model/Response/SetTeacherResponse.js';
 
 @Injectable()
 export class StudentService {
-  constructor (
+  constructor(
     @Inject(STUDENT_REPO)
     private readonly repo: IStudentRepository,
-  ){}
+  ) {}
 
   async setTeacher(dto: SetTeacherDto): Promise<SetTeacherResponse> {
     let result: SetTeacherResult;

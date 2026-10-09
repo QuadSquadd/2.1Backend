@@ -1,16 +1,16 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import type {
   CreateUserResult,
   IAuthRepository,
   LoginResult,
-} from "./IAuth.repository.js";
-import { PrismaService } from "../../../Database/Prisma/prisma.service.js";
-import type { UserDto } from "../Models/DTO/UserDto.js";
-import { Prisma } from "../../../Database/Prisma/Generated/client.js";
+} from './IAuth.repository.js';
+import { PrismaService } from '../../../Database/Prisma/prisma.service.js';
+import type { UserDto } from '../Models/DTO/UserDto.js';
+import { Prisma } from '../../../Database/Prisma/Generated/client.js';
 
 @Injectable()
 export class PostAuthRepository implements IAuthRepository {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async createUser(dto: UserDto): Promise<CreateUserResult> {
     try {

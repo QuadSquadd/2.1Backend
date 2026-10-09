@@ -7,7 +7,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY} from './Decorators/Public.Decorator.js';
+import { IS_PUBLIC_KEY } from './Decorators/Public.Decorator.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -17,13 +17,13 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(
-        IS_PUBLIC_KEY,
-        [context.getHandler(), context.getClass()],
-    );
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
     if (isPublic) {
-        return true;
+      return true;
     }
 
     const request = context.switchToHttp().getRequest();
@@ -32,7 +32,6 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     try {
-
       const payload = await this.jwtService.verifyAsync(token);
 
       request['user'] = payload;

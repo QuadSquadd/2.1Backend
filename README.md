@@ -1,114 +1,222 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Bookie - backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Dit is de backend-API van Bookie. De applicatie is gebouwd met NestJS en
+TypeScript. De API gebruikt PostgreSQL voor accounts, studenten en docenten en
+MongoDB voor onder andere de literatuurcatalogus, leesprofielen en leeslijsten.
+De bijbehorende frontend is een apart project en draait standaard op
+`http://localhost:5173`.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Benodigdheden
 
-## Description
+- Node.js 24 (dit is ook de versie die in de CI-workflow wordt gebruikt) en npm
+- Een bereikbare PostgreSQL-database
+- Een bereikbare MongoDB-database
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Lokaal installeren en starten
 
-## Project setup
+Clone de backendrepository vanaf GitHub en voer de commando's uit in de
+projectmap:
 
-```bash
-$ npm install
+```sh
+npm ci
 ```
 
-## Compile and run the project
+Maak vervolgens in de hoofdmap van dit project een lokaal `.env`-bestand aan.
+Vul daarin de verbindingen en secrets in. Vervang de placeholders door je eigen
+waarden:
 
-```bash
-# development
-$ npm run start
+```dotenv
+# PostgreSQL voor accounts, studenten en docenten
+POST_DATABASE_URL="postgresql://<gebruiker>:<wachtwoord>@<host>:5432/<database>?schema=public"
 
-# watch mode
-$ npm run start:dev
+# MongoDB voor literatuur, leesprofielen en leeslijsten
+MONGO_DATABASE_URL="mongodb://<gebruiker>:<wachtwoord>@<host>:27017/<database>"
 
-# production mode
-$ npm run start:prod
+# Geheim voor het ondertekenen van JWT-access-tokens
+JWT_SECRET_KEY="<willekeurige-lokale-secret>"
+
+# Alleen nodig om lokaal een beheeraccount aan te maken
+ADMIN_USERNAME="<beheerder-gebruikersnaam>"
+ADMIN_PASSWORD="<beheerder-wachtwoord>"
+
+# Alleen nodig voor de frontend E2E-testmodus; gebruik aparte testdatabases
+E2E_POST_DATABASE_URL="postgresql://<gebruiker>:<wachtwoord>@<host>:5432/TestPostLu1?schema=public"
+E2E_MONGO_DATABASE_URL="mongodb://<gebruiker>:<wachtwoord>@<host>:27017/TestMongoLu1"
 ```
 
-## Run tests
+De waarden hierboven zijn voorbeelden, geen werkende credentials. Commit nooit
+echte databasewachtwoorden, JWT-secrets of andere credentials. `.env` wordt door
+`.gitignore` genegeerd. Gebruik voor echte gegevens uitsluitend de lokale
+`.env`-file; zet geen secrets in frontendcode.
 
-```bash
-# unit tests
-$ npm run test
+Maak de PostgreSQL-database uit `POST_DATABASE_URL` vooraf aan. Genereer daarna
+de Prisma Client en pas de aanwezige migraties toe:
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```sh
+npx prisma generate --config ./prisma7.config.ts
+npx prisma migrate deploy --config ./prisma7.config.ts
 ```
 
-## Deployment
+`migrate deploy` voert de migraties uit op de database waar
+`POST_DATABASE_URL` naar verwijst. MongoDB maakt de benodigde collections aan
+wanneer de applicatie daar gegevens in opslaat.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Start de API in een terminal:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```sh
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+De API is standaard bereikbaar op <http://localhost:3000>. De Swagger UI staat
+op <http://localhost:3000/api> en de OpenAPI-specificatie op
+<http://localhost:3000/api-json>. De frontend gebruikt die API.
 
-## Observability
+## Eerste lokale gegevens
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Een beheeraccount aanmaken is optioneel. Zet eerst `ADMIN_USERNAME` en
+`ADMIN_PASSWORD` in `.env` en voer daarna uit:
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+```sh
+npm run seed:admin
+```
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+Dit script maakt het account aan of werkt het bestaande account met dezelfde
+gebruikersnaam bij.
 
-## Resources
+De literatuurcatalogus kan eenmalig worden gevuld vanuit de meegeleverde
+spreadsheet. Controleer dat `MONGO_DATABASE_URL` naar je lokale
+ontwikkeldatabase wijst en voer uit:
 
-Check out a few resources that may come in handy when working with NestJS:
+```sh
+npx tsx "scripts/Literature/seed-literature.ts"
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Dit script voegt alle rijen uit de spreadsheet toe. Voer het niet herhaaldelijk
+uit op dezelfde database: het script voegt records toe en voorkomt geen
+duplicaten.
 
-## Support
+## Projectstructuur
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Pad | Inhoud |
+| --- | --- |
+| `src/main.ts` | Start NestJS, configureert CORS en publiceert de Swagger-documentatie |
+| `src/app.module.ts` | Rootmodule en configuratie van de modules en databases |
+| `src/Modules/Auth/` | Authenticatie, JWT en autorisatie |
+| `src/Modules/Literature/` | Literatuurcatalogus en MongoDB-repository |
+| `src/Modules/ReadingList/` | Leeslijsten en leesstatus |
+| `src/Modules/ReadingProfile/` | Leesprofielen |
+| `src/Modules/Student/` | Studentgegevens en studentfuncties |
+| `src/Modules/Teacher/` | Docentgegevens en docentfuncties |
+| `src/Database/Prisma/` | PostgreSQL-service en gegenereerde Prisma Client |
+| `prisma/schema.prisma` | PostgreSQL-datamodel |
+| `prisma/migrations/` | Versiebeheerde PostgreSQL-migraties |
+| `prisma/seed.ts` | Script voor het lokale beheeraccount |
+| `scripts/e2e/` | Opzetten van testgegevens en starten van de API met testdatabases |
+| `scripts/Literature/` | Script en bronbestand voor het vullen van de literatuurcatalogus |
+| `test/` | Backend unit-tests |
 
-## Stay in touch
+Een module groepeert doorgaans de controller (HTTP-routes), service
+(applicatielogica), DTO's (invoer- en uitvoervormen), modellen/schema's en
+repository (database-interactie).
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Frontend E2E-testmodus
 
-## License
+De frontend heeft end-to-endtests die echte API-aanroepen doen. Daarvoor moet
+de backend in **testmodus** draaien, niet met de gewone ontwikkeldatabases.
+Testmodus gebruikt de aparte PostgreSQL- en MongoDB-URLs uit
+`E2E_POST_DATABASE_URL` en `E2E_MONGO_DATABASE_URL`, maakt de vaste TC-06- en
+TC-07-testgegevens aan en start daarna de API op poort 3000.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Testdatabases voorbereiden
+
+Maak aparte databases aan met exact deze namen:
+
+- PostgreSQL: `TestPostLu1`
+- MongoDB: `TestMongoLu1`
+
+Het seedscript controleert de databasenaam in beide E2E-URLs voordat het
+gegevens schrijft. Zo voorkomt het dat het per ongeluk testgegevens in een
+normale ontwikkel- of productiedatabase zet.
+
+Op een verse PostgreSQL-testdatabase moeten eerst de migraties worden
+uitgevoerd. Zet `POST_DATABASE_URL` daarvoor tijdelijk op dezelfde URL als
+`E2E_POST_DATABASE_URL` en voer vanuit de backendmap uit:
+
+```sh
+npx prisma generate --config ./prisma7.config.ts
+npx prisma migrate deploy --config ./prisma7.config.ts
+```
+
+Controleer vóór het migreren goed dat `POST_DATABASE_URL` naar
+`TestPostLu1` wijst. Zet daarna `POST_DATABASE_URL` terug naar de gewone
+ontwikkeldatabase.
+
+Als je andere namen voor de testdatabases wilt gebruiken, pas dan in
+[`scripts/e2e/seed-test.ts`](./scripts/e2e/seed-test.ts) de verwachte namen aan
+bij de twee aanroepen van `requireTestDatabaseUrl`. De databasepaden in
+`E2E_POST_DATABASE_URL` en `E2E_MONGO_DATABASE_URL` moeten daarna exact met die
+namen overeenkomen.
+
+### E2E-tests uitvoeren
+
+Installeer in het frontendproject eenmalig de Playwright-browsers als dat nog
+niet is gebeurd:
+
+```sh
+npx playwright install
+```
+
+Start de backend in testmodus vanuit de backendmap:
+
+```sh
+npm run start:test
+```
+
+Dit commando controleert de E2E-URLs, seedt de TC-06- en TC-07-testgegevens en
+start de backend met de testdatabases. Laat dit terminalvenster open. Stop
+eventuele andere backend die poort 3000 gebruikt.
+
+Open daarna een tweede terminal, ga naar de hoofdmap van het frontendproject en
+voer uit:
+
+```sh
+npm run test:e2e
+```
+
+De frontend start tijdens deze run zijn eigen Vite-server. De volledige
+E2E-suite bevat database-afhankelijke tests en vereist daarom dat
+`npm run start:test` actief blijft. Meer details over de browser-tests staan in
+de README van het frontendproject.
+
+## Tests, build
+
+```sh
+# Backend unit-tests
+npm test
+
+# Unit-testcoverage
+npm run test:cov
+
+# Backend bouwen
+npm run build
+
+# Lintcontroles
+npm run lint
+
+# Code automatisch opmaken met Prettier
+npm run format
+```
+
+## Schema wijzigen
+
+Wijzig het Prisma-model in `prisma/schema.prisma` en maak voor een lokale
+databasemigratie een benoemde migratie:
+
+```sh
+npx prisma migrate dev --config ./prisma7.config.ts --name beschrijvende_naam
+npx prisma generate --config ./prisma7.config.ts
+```
+
+Commit de gegenereerde migratie uit `prisma/migrations/` samen met de wijziging.
+Wijzig bestanden in `src/Database/Prisma/Generated/` niet handmatig; genereer
+de Prisma Client opnieuw na een schemawijziging.

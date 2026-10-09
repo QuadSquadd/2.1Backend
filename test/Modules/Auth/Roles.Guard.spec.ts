@@ -1,7 +1,4 @@
-import {
-  ExecutionContext,
-  ForbiddenException,
-} from '@nestjs/common';
+import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { AuthenticatedRequest } from '../../../src/Modules/Auth/Guards/AuthenticatedRequest.js';
@@ -20,10 +17,7 @@ type TestRequest = {
   user: AuthenticatedRequest['user'];
 };
 
-function createContext(
-  role: string,
-  handler: () => void,
-): ExecutionContext {
+function createContext(role: string, handler: () => void): ExecutionContext {
   const request: TestRequest = {
     user: {
       sub: 'test-user',
@@ -54,27 +48,26 @@ describe('TC-10 RolesGuard', () => {
     const routes = new RoleRestrictedRoutes();
 
     expect(
-      guard.canActivate(
-        createContext('STUDENT', routes.studentRoute),
-      ),
+      guard.canActivate(createContext('STUDENT', routes.studentRoute)),
     ).toBe(true);
     expect(
-      guard.canActivate(
-        createContext('TEACHER', routes.teacherRoute),
-      ),
+      guard.canActivate(createContext('TEACHER', routes.teacherRoute)),
     ).toBe(true);
   });
 
   it.each([
     ['STUDENT', 'TEACHER'],
     ['TEACHER', 'STUDENT'],
-  ])('weigert een %s-token op een route voor %s', (actualRole, requiredRole) => {
-    const routes = new RoleRestrictedRoutes();
-    const handler =
-      requiredRole === 'STUDENT' ? routes.studentRoute : routes.teacherRoute;
+  ])(
+    'weigert een %s-token op een route voor %s',
+    (actualRole, requiredRole) => {
+      const routes = new RoleRestrictedRoutes();
+      const handler =
+        requiredRole === 'STUDENT' ? routes.studentRoute : routes.teacherRoute;
 
-    expect(() =>
-      guard.canActivate(createContext(actualRole, handler)),
-    ).toThrow(ForbiddenException);
-  });
+      expect(() =>
+        guard.canActivate(createContext(actualRole, handler)),
+      ).toThrow(ForbiddenException);
+    },
+  );
 });
