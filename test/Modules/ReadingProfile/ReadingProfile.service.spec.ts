@@ -114,7 +114,7 @@ describe('ReadingProfileService', () => {
     expect(repository.upsertReadingProfile).not.toHaveBeenCalled();
   });
 
-  it('TC-02weigert een ongeldige keys voor de vragen zonder profiel op te slaan', async () => {
+  it('TC-02 weigert een ongeldige keys voor de vragen zonder profiel op te slaan', async () => {
     const repository: IReadingProfileRepository = {
       getProfile: vi.fn<IReadingProfileRepository['getProfile']>(),
       upsertReadingProfile:
