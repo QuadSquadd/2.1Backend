@@ -1,24 +1,13 @@
 import { describe, expect, it, test, vi } from 'vitest';
 import { UpsertReadingProfileDto } from '../../../src/Modules/ReadingProfile/Models/DTO/UpsertReadingProfileDto.js';
-import type { ReadingProfileDocument } from '../../../src/Modules/ReadingProfile/Models/ReadingProfile.schema.js';
+import type { ReadingProfileModel } from '../../../src/Modules/ReadingProfile/Models/ReadingProfile.model.js';
 import type { IReadingProfileRepository } from '../../../src/Modules/ReadingProfile/Repo/IReadingProfile.repository.js';
 import { ReadingProfileService } from '../../../src/Modules/ReadingProfile/ReadingProfile.service.js';
 
 describe('ReadingProfileService', () => {
   it('TC-04 slaat een bijgewerkt profiel op en haalt het volledige bijgewerkte profiel op', async () => {
-    type MockProfile = {
-      _id: string;
-      studentId: string;
-      readingLevel: string;
-      genres: string[];
-      themes: string[];
-      desiredLength: 'short' | 'medium' | 'long';
-      readingGoal: string;
-      answers: Record<string, string>;
-    };
-
     const studentId = '00000000-0000-4000-8000-000000000001';
-    const initialProfile: MockProfile = {
+    const initialProfile: ReadingProfileModel = {
       _id: '000000000000000000000001',
       studentId,
       readingLevel: '2F',
@@ -45,13 +34,13 @@ describe('ReadingProfileService', () => {
       },
     };
     const expectedProfile = { ...initialProfile, ...updatedData };
-    const mockDatabase = new Map<string, MockProfile>([
+    const mockDatabase = new Map<string, ReadingProfileModel>([
       [studentId, initialProfile],
     ]);
     const repository: IReadingProfileRepository = {
       getProfile: vi.fn<IReadingProfileRepository['getProfile']>(async (id) => {
         const profile = mockDatabase.get(id);
-        return profile ? (profile as unknown as ReadingProfileDocument) : null;
+        return profile ?? null;
       }),
       upsertReadingProfile: vi.fn<
         IReadingProfileRepository['upsertReadingProfile']
@@ -61,9 +50,12 @@ describe('ReadingProfileService', () => {
           throw new Error('Profile not found in mock database');
         }
 
-        const updatedProfile: MockProfile = { ...existingProfile, ...profile };
+        const updatedProfile: ReadingProfileModel = {
+          ...existingProfile,
+          ...profile,
+        };
         mockDatabase.set(id, updatedProfile);
-        return updatedProfile as unknown as ReadingProfileDocument;
+        return updatedProfile;
       }),
     };
     const service = new ReadingProfileService(repository);
@@ -114,7 +106,7 @@ describe('ReadingProfileService', () => {
     expect(repository.upsertReadingProfile).not.toHaveBeenCalled();
   });
 
-  it('TC-02 weigert een ongeldige keys voor de vragen zonder profiel op te slaan', async () => {
+  it('TC-02 weigert ongeldige keys voor de vragen zonder profiel op te slaan', async () => {
     const repository: IReadingProfileRepository = {
       getProfile: vi.fn<IReadingProfileRepository['getProfile']>(),
       upsertReadingProfile:
