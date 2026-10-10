@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   DESIRED_LENGTHS,
   type DesiredLength,
-} from '../ReadingProfile.schema.js';
+} from '../ReadingProfile.model.js';
 
 export class UpsertReadingProfileDto {
   @ApiProperty({

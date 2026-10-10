@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { LiteratureService } from './Literature.service.js';
-import { Literature, LiteratureDocument } from './Models/Literature.schema.js';
+import type { LiteratureModel } from './Models/Literature.model.js';
+import { LiteratureResponseDto } from './Models/Response/LiteratureResponseDto.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
 import {
   ApiBearerAuth,
@@ -18,7 +19,7 @@ export class LiteratureController {
   @ApiOperation({ operationId: 'getLiterature' })
   @ApiOkResponse({
     description: 'Literature retrieved',
-    type: Literature,
+    type: LiteratureResponseDto,
     isArray: true,
   })
   @ApiUnauthorizedResponse({
@@ -30,7 +31,7 @@ export class LiteratureController {
     type: ApiErrorResponseDto,
   })
   @Get()
-  async getLiterature(): Promise<LiteratureDocument[]> {
+  async getLiterature(): Promise<LiteratureModel[]> {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     return this.literatureService.getLiterature();
   }

@@ -7,7 +7,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import type { ReadingListDocument } from './Models/ReadingList.schema.js';
+import type { ReadingListModel } from './Models/ReadingList.model.js';
 import {
   READINGLIST_REPO,
   type AddRatingResult,
@@ -22,7 +22,7 @@ export class ReadingListService {
     private readonly repo: IReadingListRepository,
   ) {}
 
-  async getReadingList(studentId: string): Promise<ReadingListDocument> {
+  async getReadingList(studentId: string): Promise<ReadingListModel> {
     const readingList = await this.repo.getReadingList(studentId);
 
     if (!readingList) {
@@ -35,7 +35,7 @@ export class ReadingListService {
   async addLiterature(
     studentId: string,
     literatureId: string,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     const result = await this.repo.addLiterature(studentId, literatureId);
 
     switch (result.status) {
@@ -57,7 +57,7 @@ export class ReadingListService {
   async removeLiterature(
     studentId: string,
     literatureId: string,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     const result = await this.repo.removeLiterature(studentId, literatureId);
 
     switch (result.status) {
@@ -75,7 +75,7 @@ export class ReadingListService {
   async addRating(
     studentId: string | null,
     dto: AddRatingDto,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     if (!studentId) {
       throw new ForbiddenException(
         'Student ID is missing from the access token',

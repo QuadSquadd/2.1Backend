@@ -1,7 +1,7 @@
-import type { LiteratureDocument } from '../Models/Literature.schema.js';
+import type { LiteratureModel } from '../Models/Literature.model.js';
 
 export const LITERATURE_REPO = Symbol('BOEK_REPOSITORY');
 
 export interface ILiteratureRepository {
-  getLiterature(): Promise<LiteratureDocument[]>;
+  getLiterature(): Promise<LiteratureModel[]>;
 }

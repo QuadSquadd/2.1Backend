@@ -4,20 +4,23 @@ import type {
   SetTeacherResult,
 } from './IStudent.repository.js';
 import { PrismaService } from '../../../Database/Prisma/prisma.service.js';
-import type { SetTeacherDto } from '../Model/DTO/SetTeacherDto.js';
-import { Student } from '../Model/Student.js';
+import type {
+  SetStudentTeacherModel,
+  StudentModel,
+} from '../Model/Student.model.js';
 import { Prisma } from '../../../Database/Prisma/Generated/client.js';
 
 @Injectable()
 export class PostStudentRepository implements IStudentRepository {
   constructor(private readonly prisma: PrismaService) {}
-  getAllStudents(): Promise<Student[]> {
-    return this.prisma.student.findMany({
+  async getAllStudents(): Promise<StudentModel[]> {
+    const students = await this.prisma.student.findMany({
       select: { id: true, name: true },
     });
+    return students.map(({ id, name }) => ({ id, name }));
   }
 
-  async setTeacher(dto: SetTeacherDto): Promise<SetTeacherResult> {
+  async setTeacher(dto: SetStudentTeacherModel): Promise<SetTeacherResult> {
     try {
       const student = await this.prisma.student.update({
         where: { userId: dto.userId },
@@ -44,11 +47,12 @@ export class PostStudentRepository implements IStudentRepository {
     }
   }
 
-  async getMyStudents(teacherId: string): Promise<Student[]> {
-    return await this.prisma.student.findMany({
+  async getMyStudents(teacherId: string): Promise<StudentModel[]> {
+    const students = await this.prisma.student.findMany({
       select: { id: true, name: true },
       where: { teacherId: teacherId },
     });
+    return students.map(({ id, name }) => ({ id, name }));
   }
 
   async getStudentWithTeacher(

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { READINGPROFILE_REPO } from './Repo/IReadingProfile.repository.js';
 import type { IReadingProfileRepository } from './Repo/IReadingProfile.repository.js';
-import type { ReadingProfileDocument } from './Models/ReadingProfile.schema.js';
+import type { ReadingProfileModel } from './Models/ReadingProfile.model.js';
 import type { UpsertReadingProfileDto } from './Models/DTO/UpsertReadingProfileDto.js';
 
 @Injectable()
@@ -17,8 +17,8 @@ export class ReadingProfileService {
     private readonly repo: IReadingProfileRepository,
   ) {}
 
-  async getProfile(studentId: string): Promise<ReadingProfileDocument> {
-    let profile: ReadingProfileDocument | null;
+  async getProfile(studentId: string): Promise<ReadingProfileModel> {
+    let profile: ReadingProfileModel | null;
 
     try {
       profile = await this.repo.getProfile(studentId);
@@ -38,7 +38,7 @@ export class ReadingProfileService {
   async upsertReadingProfile(
     studentId: string,
     profile: UpsertReadingProfileDto,
-  ): Promise<ReadingProfileDocument> {
+  ): Promise<ReadingProfileModel> {
     const hasText = (value: unknown): value is string =>
       typeof value === 'string' && value.trim().length > 0; //check if text is string and has value
 

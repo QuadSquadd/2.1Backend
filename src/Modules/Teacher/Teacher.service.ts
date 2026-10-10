@@ -11,7 +11,7 @@ import type {
   CreateTeacherResult,
   ITeacherRepository,
 } from './Repo/ITeacher.repository.js';
-import type { Teacher } from './Models/Teacher.js';
+import type { TeacherModel } from './Models/Teacher.model.js';
 import type { CreateTeacherDto } from './Models/DTO/CreateTeacherDto.js';
 
 @Injectable()
@@ -21,12 +21,12 @@ export class TeacherService {
     private readonly repo: ITeacherRepository,
   ) {}
 
-  async getTeachers(): Promise<Teacher[]> {
+  async getTeachers(): Promise<TeacherModel[]> {
     return await this.repo.getTeachers();
   }
 
-  async getTeacherForStudent(studentId: string): Promise<Teacher> {
-    let teacher: Teacher | null;
+  async getTeacherForStudent(studentId: string): Promise<TeacherModel> {
+    let teacher: TeacherModel | null;
 
     try {
       teacher = await this.repo.getTeacherForStudent(studentId);
@@ -41,12 +41,16 @@ export class TeacherService {
     return teacher;
   }
 
-  async createTeacher(dto: CreateTeacherDto): Promise<Teacher> {
-    dto.password = await bcrypt.hash(dto.password, 12);
+  async createTeacher(dto: CreateTeacherDto): Promise<TeacherModel> {
+    const teacher = {
+      username: dto.username,
+      passwordHash: await bcrypt.hash(dto.password, 12),
+      name: dto.name,
+    };
 
     let result: CreateTeacherResult;
     try {
-      result = await this.repo.createTeacher(dto);
+      result = await this.repo.createTeacher(teacher);
     } catch {
       throw new InternalServerErrorException(
         'Er is een onverwachte fout opgetreden',

@@ -4,24 +4,27 @@ import type {
   ITeacherRepository,
 } from './ITeacher.repository.js';
 import { PrismaService } from '../../../Database/Prisma/prisma.service.js';
-import type { Teacher } from '../Models/Teacher.js';
-import type { CreateTeacherDto } from '../Models/DTO/CreateTeacherDto.js';
+import type {
+  CreateTeacherModel,
+  TeacherModel,
+} from '../Models/Teacher.model.js';
 import { Prisma } from '../../../Database/Prisma/Generated/client.js';
 
 @Injectable()
 export class PostTeacherRepository implements ITeacherRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getTeachers(): Promise<Teacher[]> {
-    return await this.prisma.teacher.findMany({
+  async getTeachers(): Promise<TeacherModel[]> {
+    const teachers = await this.prisma.teacher.findMany({
       select: {
         id: true,
         name: true,
       },
     });
+    return teachers.map(({ id, name }) => ({ id, name }));
   }
 
-  async getTeacherForStudent(studentId: string): Promise<Teacher | null> {
+  async getTeacherForStudent(studentId: string): Promise<TeacherModel | null> {
     const student = await this.prisma.student.findUnique({
       where: {
         id: studentId,
@@ -35,16 +38,20 @@ export class PostTeacherRepository implements ITeacherRepository {
         },
       },
     });
-    return student?.teacher ?? null;
+    return student?.teacher
+      ? { id: student.teacher.id, name: student.teacher.name }
+      : null;
   }
 
-  async createTeacher(dto: CreateTeacherDto): Promise<CreateTeacherResult> {
+  async createTeacher(
+    teacherData: CreateTeacherModel,
+  ): Promise<CreateTeacherResult> {
     try {
-      const teacher = await this.prisma.$transaction(async (tx) => {
+      const createdTeacher = await this.prisma.$transaction(async (tx) => {
         const user = await tx.user.create({
           data: {
-            username: dto.username.toLowerCase(),
-            passwordHash: dto.password,
+            username: teacherData.username.toLowerCase(),
+            passwordHash: teacherData.passwordHash,
             role: 'TEACHER',
           },
           select: { id: true },
@@ -52,7 +59,7 @@ export class PostTeacherRepository implements ITeacherRepository {
 
         return await tx.teacher.create({
           data: {
-            name: dto.name,
+            name: teacherData.name,
             userId: user.id,
           },
           select: {
@@ -62,7 +69,7 @@ export class PostTeacherRepository implements ITeacherRepository {
         });
       });
 
-      return { status: 'created', teacher };
+      return { status: 'created', teacher: createdTeacher };
     } catch (error: unknown) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

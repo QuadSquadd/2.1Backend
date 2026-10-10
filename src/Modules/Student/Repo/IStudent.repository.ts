@@ -1,5 +1,7 @@
-import { SetTeacherDto } from '../Model/DTO/SetTeacherDto.js';
-import { Student } from '../Model/Student.js';
+import type {
+  SetStudentTeacherModel,
+  StudentModel,
+} from '../Model/Student.model.js';
 
 export const STUDENT_REPO = Symbol('STUDENT_REPOSITORY');
 
@@ -9,8 +11,8 @@ export type SetTeacherResult =
   | { status: 'teacher-not-found' };
 
 export interface IStudentRepository {
-  setTeacher(dto: SetTeacherDto): Promise<SetTeacherResult>;
-  getMyStudents(teacherId: string): Promise<Student[]>;
+  setTeacher(dto: SetStudentTeacherModel): Promise<SetTeacherResult>;
+  getMyStudents(teacherId: string): Promise<StudentModel[]>;
   getStudentWithTeacher(studentId: string, teacherId: string): Promise<boolean>;
-  getAllStudents(): Promise<Student[]>;
+  getAllStudents(): Promise<StudentModel[]>;
 }

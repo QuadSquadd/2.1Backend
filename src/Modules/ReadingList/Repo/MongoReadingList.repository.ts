@@ -8,13 +8,24 @@ import {
 import {
   ReadingList,
   ReadingListDocument,
+  ReadingListItem,
 } from '../Models/ReadingList.schema.js';
+import type { ReadingListModel } from '../Models/ReadingList.model.js';
+import { toLiteratureModel } from '../../Literature/Repo/MongoLiterature.mapper.js';
 import type {
   AddRatingResult,
   AddLiteratureResult,
   IReadingListRepository,
   RemoveLiteratureResult,
 } from './IReadingList.repository.js';
+
+type PopulatedReadingListItem = Omit<ReadingListItem, 'literatureId'> & {
+  literatureId: LiteratureDocument;
+};
+
+type PopulatedReadingList = Omit<ReadingListDocument, 'items'> & {
+  items: PopulatedReadingListItem[];
+};
 
 @Injectable()
 export class MongoReadingListRepository implements IReadingListRepository {
@@ -25,11 +36,12 @@ export class MongoReadingListRepository implements IReadingListRepository {
     private readonly literatureModel: Model<LiteratureDocument>,
   ) {}
 
-  async getReadingList(studentId: string): Promise<ReadingListDocument | null> {
-    return this.readingListModel
+  async getReadingList(studentId: string): Promise<ReadingListModel | null> {
+    const readingList = await this.readingListModel
       .findOne({ studentId })
-      .populate('items.literatureId')
+      .populate<{ items: PopulatedReadingListItem[] }>('items.literatureId')
       .exec();
+    return readingList ? this.toModel(readingList) : null;
   }
 
   async createReadingList(studentId: string): Promise<void> {
@@ -72,11 +84,11 @@ export class MongoReadingListRepository implements IReadingListRepository {
         },
         { returnDocument: 'after', runValidators: true },
       )
-      .populate('items.literatureId')
+      .populate<{ items: PopulatedReadingListItem[] }>('items.literatureId')
       .exec();
 
     if (readingList) {
-      return { status: 'added', readingList };
+      return { status: 'added', readingList: this.toModel(readingList) };
     }
 
     const existingReadingList = await this.readingListModel
@@ -114,11 +126,11 @@ export class MongoReadingListRepository implements IReadingListRepository {
         },
         { returnDocument: 'after', runValidators: true },
       )
-      .populate('items.literatureId')
+      .populate<{ items: PopulatedReadingListItem[] }>('items.literatureId')
       .exec();
 
     if (readingList) {
-      return { status: 'removed', readingList };
+      return { status: 'removed', readingList: this.toModel(readingList) };
     }
 
     const existingReadingList = await this.readingListModel
@@ -164,11 +176,11 @@ export class MongoReadingListRepository implements IReadingListRepository {
         update,
         { returnDocument: 'after', runValidators: true },
       )
-      .populate('items.literatureId')
+      .populate<{ items: PopulatedReadingListItem[] }>('items.literatureId')
       .exec();
 
     if (readingList) {
-      return { status: 'rated', readingList };
+      return { status: 'rated', readingList: this.toModel(readingList) };
     }
 
     const existingReadingList = await this.readingListModel
@@ -182,5 +194,17 @@ export class MongoReadingListRepository implements IReadingListRepository {
     }
 
     return { status: 'literature-not-in-list' };
+  }
+
+  private toModel(readingList: PopulatedReadingList): ReadingListModel {
+    return {
+      _id: readingList._id.toString(),
+      studentId: readingList.studentId,
+      items: readingList.items.map((item) => ({
+        literatureId: toLiteratureModel(item.literatureId),
+        read: item.read,
+        rating: item.rating,
+      })),
+    };
   }
 }

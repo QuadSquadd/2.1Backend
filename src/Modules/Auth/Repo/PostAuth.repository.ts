@@ -5,20 +5,20 @@ import type {
   LoginResult,
 } from './IAuth.repository.js';
 import { PrismaService } from '../../../Database/Prisma/prisma.service.js';
-import type { UserDto } from '../Models/DTO/UserDto.js';
+import type { CreateStudentUserModel } from '../Models/User.model.js';
 import { Prisma } from '../../../Database/Prisma/Generated/client.js';
 
 @Injectable()
 export class PostAuthRepository implements IAuthRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createUser(dto: UserDto): Promise<CreateUserResult> {
+  async createUser(userData: CreateStudentUserModel): Promise<CreateUserResult> {
     try {
-      const user = await this.prisma.$transaction(async (tx) => {
+      const createdAccount = await this.prisma.$transaction(async (tx) => {
         const createdUser = await tx.user.create({
           data: {
-            username: dto.username.toLowerCase(),
-            passwordHash: dto.password,
+            username: userData.username.toLowerCase(),
+            passwordHash: userData.passwordHash,
             role: 'STUDENT',
           },
           select: {
@@ -30,7 +30,7 @@ export class PostAuthRepository implements IAuthRepository {
 
         const createdStudent = await tx.student.create({
           data: {
-            name: dto.name,
+            name: userData.name,
             userId: createdUser.id,
           },
           select: {
@@ -41,13 +41,14 @@ export class PostAuthRepository implements IAuthRepository {
         return {
           id: createdUser.id,
           username: createdUser.username,
+          passwordHash: userData.passwordHash,
           role: createdUser.role,
           studentId: createdStudent.id,
           teacherId: null,
         };
       });
 
-      return { status: 'created', user };
+      return { status: 'created', user: createdAccount };
     } catch (error: unknown) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

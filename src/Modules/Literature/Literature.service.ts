@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { LITERATURE_REPO } from './Repo/ILiterature.repository.js';
 import type { ILiteratureRepository } from './Repo/ILiterature.repository.js';
-import type { LiteratureDocument } from './Models/Literature.schema.js';
+import type { LiteratureModel } from './Models/Literature.model.js';
 
 @Injectable()
 export class LiteratureService {
@@ -14,7 +14,7 @@ export class LiteratureService {
     private readonly repo: ILiteratureRepository,
   ) {}
 
-  async getLiterature(): Promise<LiteratureDocument[]> {
+  async getLiterature(): Promise<LiteratureModel[]> {
     try {
       return await this.repo.getLiterature();
     } catch {

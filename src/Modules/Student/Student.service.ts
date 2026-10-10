@@ -10,7 +10,7 @@ import type {
   SetTeacherResult,
 } from './Repo/IStudent.repository.js';
 import { SetTeacherDto } from './Model/DTO/SetTeacherDto.js';
-import { Student } from './Model/Student.js';
+import type { StudentModel } from './Model/Student.model.js';
 import type { SetTeacherResponse } from './Model/Response/SetTeacherResponse.js';
 
 @Injectable()
@@ -23,7 +23,10 @@ export class StudentService {
   async setTeacher(dto: SetTeacherDto): Promise<SetTeacherResponse> {
     let result: SetTeacherResult;
     try {
-      result = await this.repo.setTeacher(dto);
+      result = await this.repo.setTeacher({
+        userId: dto.userId,
+        teacherId: dto.teacherId,
+      });
     } catch {
       throw new InternalServerErrorException(
         'Er is een onverwachte fout opgetreden',
@@ -40,11 +43,11 @@ export class StudentService {
     }
   }
 
-  async getMyStudents(teacherId: string): Promise<Student[]> {
+  async getMyStudents(teacherId: string): Promise<StudentModel[]> {
     return this.repo.getMyStudents(teacherId);
   }
 
-  async getAllStudents(): Promise<Student[]> {
+  async getAllStudents(): Promise<StudentModel[]> {
     return this.repo.getAllStudents();
   }
 }

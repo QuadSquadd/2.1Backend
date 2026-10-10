@@ -10,10 +10,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ReadingListService } from './ReadingList.service.js';
-import {
-  ReadingList,
-  type ReadingListDocument,
-} from './Models/ReadingList.schema.js';
+import type { ReadingListModel } from './Models/ReadingList.model.js';
+import { ReadingListResponseDto } from './Models/Response/ReadingListResponseDto.js';
 import { StudentAccessGuard } from '../Auth/Guards/StudentAccess.Guard.js';
 import { ChangeLiteratureDto } from './Models/DTO/ChangeLiteratureDto.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
@@ -40,7 +38,10 @@ export class ReadingListController {
   constructor(private readonly readingListService: ReadingListService) {}
 
   @ApiOperation({ operationId: 'getReadingList' })
-  @ApiOkResponse({ description: 'Reading list retrieved', type: ReadingList })
+  @ApiOkResponse({
+    description: 'Reading list retrieved',
+    type: ReadingListResponseDto,
+  })
   @ApiBadRequestResponse({
     description: 'Student ID must be a UUID',
     type: ApiErrorResponseDto,
@@ -66,14 +67,14 @@ export class ReadingListController {
   getReadingList(
     @Param('studentId', new ParseUUIDPipe({ version: '4' }))
     studentId: string,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     return this.readingListService.getReadingList(studentId);
   }
 
   @ApiOperation({ operationId: 'addLiteratureToReadingList' })
   @ApiCreatedResponse({
     description: 'Literature added to reading list',
-    type: ReadingList,
+    type: ReadingListResponseDto,
   })
   @ApiBadRequestResponse({
     description: 'Invalid student ID or literature ID',
@@ -105,14 +106,14 @@ export class ReadingListController {
     @Param('studentId', new ParseUUIDPipe({ version: '4' }))
     studentId: string,
     @Body() dto: ChangeLiteratureDto,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     return this.readingListService.addLiterature(studentId, dto.literatureId);
   }
 
   @ApiOperation({ operationId: 'addRatingToLiterature' })
   @ApiCreatedResponse({
     description: 'Rating added to literature',
-    type: ReadingList,
+    type: ReadingListResponseDto,
   })
   @ApiBadRequestResponse({
     description: 'Invalid literature ID, rating, or read value',
@@ -140,14 +141,14 @@ export class ReadingListController {
   addRatingToLiterature(
     @Req() request: AuthenticatedRequest,
     @Body() dto: AddRatingDto,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     return this.readingListService.addRating(request.user.studentId, dto);
   }
 
   @ApiOperation({ operationId: 'removeLiteratureFromReadingList' })
   @ApiOkResponse({
     description: 'Literature removed from reading list',
-    type: ReadingList,
+    type: ReadingListResponseDto,
   })
   @ApiBadRequestResponse({
     description: 'Invalid student ID or literature ID',
@@ -175,7 +176,7 @@ export class ReadingListController {
     @Param('studentId', new ParseUUIDPipe({ version: '4' }))
     studentId: string,
     @Body() dto: ChangeLiteratureDto,
-  ): Promise<ReadingListDocument> {
+  ): Promise<ReadingListModel> {
     return this.readingListService.removeLiterature(
       studentId,
       dto.literatureId,

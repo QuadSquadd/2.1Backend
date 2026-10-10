@@ -118,6 +118,10 @@ duplicaten.
 Een module groepeert doorgaans de controller (HTTP-routes), service
 (applicatielogica), DTO's (invoer- en uitvoervormen), modellen/schema's en
 repository (database-interactie).
+De modellen die repository-interfaces gebruiken zijn onafhankelijk van Prisma
+en Mongoose. De database-repositories vertalen tussen die modellen en de
+databasevormen; Mongoose-schema's en de gegenereerde Prisma Client blijven
+binnen de infrastructuurlaag.
 
 ## Frontend E2E-testmodus
 

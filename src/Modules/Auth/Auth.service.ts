@@ -16,9 +16,7 @@ import { UserDto } from './Models/DTO/UserDto.js';
 import bcrypt from 'bcrypt';
 import { AuthResponse } from './Models/Response/AuthResponse.js';
 import { JwtService } from '@nestjs/jwt';
-import { LoginResponse } from './Models/Response/LoginResponse.js';
 import { LoginDto } from './Models/DTO/LoginDto.js';
-import { RegisterResponse } from './Models/Response/RegisterResponse.js';
 import { READINGLIST_REPO } from '../ReadingList/Repo/IReadingList.repository.js';
 import type { IReadingListRepository } from '../ReadingList/Repo/IReadingList.repository.js';
 
@@ -49,7 +47,7 @@ export class AuthService {
       throw new UnauthorizedException('Ongeldige gebruikersnaam of wachtwoord');
     }
 
-    const response: LoginResponse = result.user;
+    const response = result.user;
     const isValid = await bcrypt.compare(dto.password, response.passwordHash);
 
     if (!isValid) {
@@ -73,12 +71,16 @@ export class AuthService {
   }
 
   async createUser(dto: UserDto): Promise<AuthResponse> {
-    dto.password = await bcrypt.hash(dto.password, 12);
+    const user = {
+      username: dto.username,
+      passwordHash: await bcrypt.hash(dto.password, 12),
+      name: dto.name,
+    };
 
     let result: CreateUserResult;
 
     try {
-      result = await this.repo.createUser(dto);
+      result = await this.repo.createUser(user);
     } catch {
       throw new InternalServerErrorException(
         'Er is een onverwachte fout opgetreden',
@@ -89,7 +91,7 @@ export class AuthService {
       throw new ConflictException('Gebruikersnaam al in gebruik');
     }
 
-    const response: RegisterResponse = result.user;
+    const response = result.user;
 
     try {
       if (!response.studentId) {

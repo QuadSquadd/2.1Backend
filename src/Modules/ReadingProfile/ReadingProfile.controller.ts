@@ -12,10 +12,8 @@ import { ReadingProfileService } from './ReadingProfile.service.js';
 import { RolesGuard } from '../Auth/Guards/Roles.Guard.js';
 import { Roles } from '../Auth/Guards/Decorators/Roles.Decorator.js';
 import type { AuthenticatedRequest } from '../Auth/Guards/AuthenticatedRequest.js';
-import {
-  ReadingProfile,
-  type ReadingProfileDocument,
-} from './Models/ReadingProfile.schema.js';
+import type { ReadingProfileModel } from './Models/ReadingProfile.model.js';
+import { ReadingProfileResponseDto } from './Models/Response/ReadingProfileResponseDto.js';
 import { UpsertReadingProfileDto } from './Models/DTO/UpsertReadingProfileDto.js';
 import { StudentAccessGuard } from '../Auth/Guards/StudentAccess.Guard.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
@@ -39,7 +37,7 @@ export class ReadingProfileController {
   @ApiOperation({ operationId: 'getReadingProfile' })
   @ApiOkResponse({
     description: 'Reading profile retrieved',
-    type: ReadingProfile,
+    type: ReadingProfileResponseDto,
   })
   @ApiBadRequestResponse({
     description: 'Student ID must be a UUID',
@@ -65,14 +63,14 @@ export class ReadingProfileController {
   @UseGuards(StudentAccessGuard)
   getProfile(
     @Param('studentId', new ParseUUIDPipe({ version: '4' })) studentId: string,
-  ): Promise<ReadingProfileDocument> {
+  ): Promise<ReadingProfileModel> {
     return this.readingService.getProfile(studentId);
   }
 
   @ApiOperation({ operationId: 'upsertReadingProfile' })
   @ApiCreatedResponse({
     description: 'Reading profile created or updated',
-    type: ReadingProfile,
+    type: ReadingProfileResponseDto,
   })
   @ApiUnauthorizedResponse({
     description: 'Missing or invalid access token',
@@ -96,7 +94,7 @@ export class ReadingProfileController {
   upsertReadingProfile(
     @Req() request: AuthenticatedRequest,
     @Body() profile: UpsertReadingProfileDto,
-  ): Promise<ReadingProfileDocument> {
+  ): Promise<ReadingProfileModel> {
     return this.readingService.upsertReadingProfile(
       request.user.studentId!,
       profile,

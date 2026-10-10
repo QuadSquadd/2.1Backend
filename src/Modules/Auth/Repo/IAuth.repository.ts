@@ -1,18 +1,19 @@
-import { UserDto } from '../Models/DTO/UserDto.js';
-import type { LoginResponse } from '../Models/Response/LoginResponse.js';
-import type { RegisterResponse } from '../Models/Response/RegisterResponse.js';
+import type {
+  CreateStudentUserModel,
+  UserModel,
+} from '../Models/User.model.js';
 
 export const AUTH_REPO = Symbol('AUTH_REPOSITORY');
 
 export type CreateUserResult =
-  { status: 'created'; user: RegisterResponse } | { status: 'username-taken' };
+  { status: 'created'; user: UserModel } | { status: 'username-taken' };
 
 export type LoginResult =
-  | { status: 'authenticated'; user: LoginResponse }
+  | { status: 'authenticated'; user: UserModel }
   | { status: 'user-not-found' };
 
 export interface IAuthRepository {
-  createUser(dto: UserDto): Promise<CreateUserResult>;
+  createUser(user: CreateStudentUserModel): Promise<CreateUserResult>;
 
   login(username: string): Promise<LoginResult>;
 
