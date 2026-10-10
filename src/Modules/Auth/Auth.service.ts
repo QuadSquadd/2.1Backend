@@ -82,6 +82,7 @@ export class AuthService {
     try {
       result = await this.repo.createUser(user);
     } catch {
+      console.log('Error creating user');
       throw new InternalServerErrorException(
         'Er is een onverwachte fout opgetreden',
       );

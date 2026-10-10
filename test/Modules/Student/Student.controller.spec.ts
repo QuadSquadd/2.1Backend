@@ -12,7 +12,7 @@ import type {
   LoginResult,
 } from '../../../src/Modules/Auth/Repo/IAuth.repository.js';
 import { AUTH_REPO } from '../../../src/Modules/Auth/Repo/IAuth.repository.js';
-import type { LoginResponse } from '../../../src/Modules/Auth/Models/Response/LoginResponse.js';
+import type { UserModel } from '../../../src/Modules/Auth/Models/User.model.js';
 import { AuthService } from '../../../src/Modules/Auth/Auth.service.js';
 import { READINGLIST_REPO } from '../../../src/Modules/ReadingList/Repo/IReadingList.repository.js';
 import { RolesGuard } from '../../../src/Modules/Auth/Guards/Roles.Guard.js';
@@ -42,7 +42,7 @@ type MockStudent = {
 };
 
 const passwordHash = await bcrypt.hash(fixture.password, 4);
-const users = new Map<string, LoginResponse>([
+const users = new Map<string, UserModel>([
   [
     fixture.studentUsername,
     {

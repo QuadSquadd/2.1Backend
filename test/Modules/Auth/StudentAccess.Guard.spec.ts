@@ -38,7 +38,7 @@ function createRepository() {
 }
 
 describe('TC-08 StudentAccessGuard', () => {
-  it('geeft de eigenaar toegang zonder de repository te raadplegen', async () => {
+  it('geeft de eigenaar toegang', async () => {
     const repository = createRepository();
     const guard = new StudentAccessGuard(repository);
 
