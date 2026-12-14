@@ -115,6 +115,11 @@ duplicaten.
 | `scripts/Literature/` | Script en bronbestand voor het vullen van de literatuurcatalogus |
 | `test/` | Backend unit-tests |
 
+### Architectuurmodel
+
+Het [C4-model](./docs/c4-model.md) toont de systeemcontext en de containers
+van Bookie, inclusief de frontend, backend en databases.
+
 Een module groepeert doorgaans de controller (HTTP-routes), service
 (applicatielogica), DTO's (invoer- en uitvoervormen), modellen/schema's en
 repository (database-interactie).
