@@ -118,7 +118,7 @@ jobs:
       - name: Check out frontend
         uses: actions/checkout@v4
         with:
-          repository: merijn1222/2.1Frontend
+          repository: QuadSquadd/2.1Frontend
           ref: main
           path: frontend
           token: ${{ secrets.CROSS_REPO_READ_TOKEN }}
