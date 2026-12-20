@@ -1,9 +1,20 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { Request, Response, NextFunction } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  if (process.env.NODE_ENV === 'production') {
+    app.getHttpAdapter().getInstance().set('trust proxy', 1);
+    app.use((req: Request, res: Response, next: NextFunction) =>
+      req.secure
+        ? next()
+        : res.redirect(301, `https://${req.headers.host}${req.originalUrl}`),
+    );
+  }
+
   app.enableCors({
     origin: [
       'http://localhost:5173',

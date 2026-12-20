@@ -10,6 +10,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './Modules/Auth/Guards/Auth.Guard.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ReadingListModule } from './Modules/ReadingList/ReadingList.module.js';
+import { dbTlsEnabled } from './Database/dbTls.js';
 
 @Module({
   imports: [
@@ -26,9 +27,16 @@ import { ReadingListModule } from './Modules/ReadingList/ReadingList.module.js';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        uri: configService.getOrThrow<string>('MONGO_DATABASE_URL'),
-      }),
+      useFactory: (configService: ConfigService) => {
+        const uri = configService.getOrThrow<string>('MONGO_DATABASE_URL');
+        if (!dbTlsEnabled(configService)) return { uri };
+        return {
+          uri,
+          tls: true,
+          tlsAllowInvalidCertificates: false,
+          tlsAllowInvalidHostnames: false,
+        };
+      },
     }),
   ],
   providers: [
