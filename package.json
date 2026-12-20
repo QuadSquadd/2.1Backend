@@ -8,7 +8,6 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
-    "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -45,7 +44,6 @@
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
-    "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
     "@types/bcrypt": "^6.0.0",
@@ -64,11 +62,14 @@
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.2"
   },
-    "allowScripts": {
-    "@prisma/engines@7.10.0": true,
+  "allowScripts": {
     "@scarf/scarf@1.4.0": true,
     "bcrypt@6.0.0": true,
     "esbuild@0.28.2": true,
-    "prisma@7.10.0": true
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }

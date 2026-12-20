@@ -1,0 +1,10 @@
+# Geaccepteerd risico: deze advisories betreffen het uitlezen van speciaal gemaakte,
+# onbetrouwbare XLSX-bestanden. De batchbestanden die dit project verwerkt zijn bekend
+# en worden door ons vertrouwd.
+[[IgnoredVulns]]
+id = "GHSA-4r6h-8v6p-xvw6"
+reason = "De XLSX-bestanden die door de batch worden ingelezen zijn bekend en vertrouwd."
+
+[[IgnoredVulns]]
+id = "GHSA-5pgg-2g8v-p4x9"
+reason = "De XLSX-bestanden die door de batch worden ingelezen zijn bekend en vertrouwd."
