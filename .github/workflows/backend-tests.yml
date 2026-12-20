@@ -163,7 +163,7 @@ jobs:
 
   test:
     name: Unit tests
-    needs: [build, lint, sast, sca, secret-scan]
+    needs: [api-dast]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -183,9 +183,108 @@ jobs:
       - name: Run unit tests
         run: npm test -- --reporter=verbose
 
+  api-dast:
+    name: API DAST
+    needs: [build, lint, sast, sca, secret-scan]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: TestPostLu1
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d TestPostLu1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_POST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/TestPostLu1?schema=public
+      E2E_MONGO_DATABASE_URL: mongodb://127.0.0.1:27017/TestMongoLu1?authSource=admin
+    steps:
+      - name: Check out backend
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client and apply migrations
+        run: |
+          npx prisma generate --config ./prisma7.config.ts
+          npx prisma migrate deploy --config ./prisma7.config.ts
+        env:
+          POST_DATABASE_URL: ${{ env.E2E_POST_DATABASE_URL }}
+
+      - name: Generate per-run JWT secret
+        run: echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Start backend and run API DAST
+        run: |
+          set -eu
+          npm run start:test > "$RUNNER_TEMP/backend-e2e.log" 2>&1 &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/api > /dev/null; then
+              echo "Backend is ready."
+              cat "$RUNNER_TEMP/backend-e2e.log"
+              mkdir -p "$RUNNER_TEMP/zap-reports"
+              chmod 777 "$RUNNER_TEMP/zap-reports"
+              docker run --rm --network host \
+                -v "$RUNNER_TEMP/zap-reports:/zap/wrk/:rw" \
+                ghcr.io/zaproxy/zaproxy:stable \
+                zap-api-scan.py -t http://127.0.0.1:3000/api-json -f openapi \
+                -r zap-backend-api.html -J zap-backend-api.json -I
+              exit 0
+            fi
+
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              break
+            fi
+
+            sleep 2
+          done
+
+          cat "$RUNNER_TEMP/backend-e2e.log"
+          echo "Backend did not become ready within 120 seconds."
+          exit 1
+
+      - name: Upload API DAST report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-api-dast-report
+          path: |
+            ${{ runner.temp }}/zap-reports/zap-backend-api.html
+            ${{ runner.temp }}/zap-reports/zap-backend-api.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   e2e:
-    name: E2E tests and API DAST
-    needs: test
+    name: End-to-end tests
+    needs: [api-dast]
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -274,13 +373,6 @@ jobs:
               echo "Backend is ready."
               cd frontend
               npm run test:e2ebe
-              cd ..
-              cat "$RUNNER_TEMP/backend-e2e.log"
-              docker run --rm --network host \
-                -v "$PWD:/zap/wrk/:rw" \
-                ghcr.io/zaproxy/zaproxy:stable \
-                zap-api-scan.py -t http://127.0.0.1:3000/api-json -f openapi \
-                -r zap-backend-api.html -J zap-backend-api.json -I
               exit 0
             fi
 
@@ -294,17 +386,6 @@ jobs:
           cat "$RUNNER_TEMP/backend-e2e.log"
           echo "Backend did not become ready within 120 seconds."
           exit 1
-
-      - name: Upload API DAST report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: backend-api-dast-report
-          path: |
-            zap-backend-api.html
-            zap-backend-api.json
-          if-no-files-found: ignore
-          retention-days: 14
 
       - name: Upload Playwright report
         if: always()
@@ -320,7 +401,7 @@ jobs:
   security-report:
     name: Combined security report
     if: always()
-    needs: [sast, sca, secret-scan, e2e]
+    needs: [sast, sca, secret-scan, api-dast]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -340,7 +421,7 @@ jobs:
           SAST_STATUS: ${{ needs.sast.result }}
           SCA_STATUS: ${{ needs.sca.result }}
           SECRET_SCAN_STATUS: ${{ needs.secret-scan.result }}
-          DAST_STATUS: ${{ needs.e2e.result }}
+          DAST_STATUS: ${{ needs.api-dast.result }}
         run: |
           python3 .github/scripts/build-security-report.py \
             --artifacts artifacts \
