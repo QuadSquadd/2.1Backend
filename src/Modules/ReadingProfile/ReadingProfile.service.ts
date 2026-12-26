@@ -40,7 +40,9 @@ export class ReadingProfileService {
     profile: ReadingProfileDataModel,
   ): Promise<ReadingProfileModel> {
     const hasText = (value: unknown): value is string =>
-      typeof value === 'string' && value.trim().length > 0; //check if text is string and has value
+      typeof value === 'string' &&
+      value.trim().length > 0 &&
+      value.length <= 200; //check if text is string, has value and is not too long
 
     const hasTextItems = (value: unknown): value is string[] =>
       Array.isArray(value) && value.length > 0 && value.every(hasText); //check if array has text items
