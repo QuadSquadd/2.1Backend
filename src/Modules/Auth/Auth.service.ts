@@ -100,7 +100,9 @@ export class AuthService {
 
       await this.readingListRepo.createReadingList(response.studentId);
     } catch (error: unknown) {
-      this.logger.error('Creating reading list failed', error);
+      this.logger.error(
+        `Creating reading list failed (${error instanceof Error ? error.name : 'UnknownError'})`,
+      );
 
       await this.repo.deleteUser(response.id);
       throw new InternalServerErrorException('Fout bij leeslijst aanmaken');
