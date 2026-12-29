@@ -6,6 +6,7 @@ import { RolesGuard } from '../Auth/Guards/Roles.Guard.js';
 import { CreateTeacherDto } from './Models/DTO/CreateTeacherDto.js';
 import type { AuthenticatedRequest } from '../Auth/Guards/AuthenticatedRequest.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
+import { Audit } from '../../Audit/Audit.decorator.js'; // NIEUW
 import {
   ApiBearerAuth,
   ApiConflictResponse,
@@ -60,6 +61,7 @@ export class TeacherController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('TEACHER_CREATED') // NIEUW
   @Post()
   @Roles('ADMIN')
   @UseGuards(RolesGuard)

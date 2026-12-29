@@ -6,11 +6,12 @@ import { ReadingProfileModule } from './Modules/ReadingProfile/ReadingProfile.mo
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StudentModule } from './Modules/Student/Student.module.js';
 import { TeacherModule } from './Modules/Teacher/Teacher.module.js';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthGuard } from './Modules/Auth/Guards/Auth.Guard.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ReadingListModule } from './Modules/ReadingList/ReadingList.module.js';
 import { dbTlsEnabled } from './Database/dbTls.js';
+import { AuditInterceptor } from './Audit/Audit.interceptor.js';
 
 @Module({
   imports: [
@@ -43,6 +44,10 @@ import { dbTlsEnabled } from './Database/dbTls.js';
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: AuditInterceptor,
     },
   ],
 })
