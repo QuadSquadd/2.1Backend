@@ -7,6 +7,11 @@ export type LiteratureDocument = HydratedDocument<Literature>;
 export class Literature {
   _id!: Types.ObjectId;
 
+  // Koppelsleutel met de recommender-API (bv. CAT-00001).
+  // sparse: boeken zonder code mogen, maar een code komt maar één keer voor.
+  @Prop({ type: String, unique: true, sparse: true })
+  cataloguscode?: string;
+
   @Prop({ required: true, type: String })
   title: string;
 

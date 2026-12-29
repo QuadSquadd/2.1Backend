@@ -1,5 +1,6 @@
 export interface LiteratureModel {
   _id: string;
+  cataloguscode?: string;
   title: string;
   author: string;
   type: string;
