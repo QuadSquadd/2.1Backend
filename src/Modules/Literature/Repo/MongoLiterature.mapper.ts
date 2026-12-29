@@ -6,6 +6,7 @@ export function toLiteratureModel(
 ): LiteratureModel {
   return {
     _id: literature._id.toString(),
+    cataloguscode: literature.cataloguscode,
     title: literature.title,
     author: literature.author,
     type: literature.type,

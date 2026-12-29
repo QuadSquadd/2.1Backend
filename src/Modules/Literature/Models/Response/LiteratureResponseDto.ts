@@ -4,6 +4,9 @@ export class LiteratureResponseDto {
   @ApiProperty({ description: 'Literature ID' })
   _id!: string;
 
+  @ApiPropertyOptional({ description: 'Code used by the recommender' })
+  cataloguscode?: string;
+
   @ApiProperty()
   title!: string;
 
