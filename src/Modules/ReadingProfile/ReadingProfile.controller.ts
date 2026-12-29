@@ -17,6 +17,7 @@ import { ReadingProfileResponseDto } from './Models/Response/ReadingProfileRespo
 import { UpsertReadingProfileDto } from './Models/DTO/UpsertReadingProfileDto.js';
 import { StudentAccessGuard } from '../Auth/Guards/StudentAccess.Guard.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
+import { Audit } from '../../Audit/Audit.decorator.js'; // NIEUW
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -59,6 +60,7 @@ export class ReadingProfileController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('READING_PROFILE_VIEWED') // NIEUW
   @Get(':studentId')
   @UseGuards(StudentAccessGuard)
   getProfile(
@@ -88,6 +90,7 @@ export class ReadingProfileController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('READING_PROFILE_CHANGED') // NIEUW
   @Post()
   @UseGuards(RolesGuard)
   @Roles('STUDENT')

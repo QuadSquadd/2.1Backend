@@ -13,6 +13,7 @@ import {
 import { Public } from './Guards/Decorators/Public.Decorator.js';
 import { LoginDto } from './Models/DTO/LoginDto.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
+import { Audit } from '../../Audit/Audit.decorator.js'; // NIEUW
 
 @Controller('/auth')
 export class AuthController {
@@ -32,6 +33,7 @@ export class AuthController {
     description: 'Unexpected registration error',
     type: ApiErrorResponseDto,
   })
+  @Audit('REGISTER') // NIEUW
   @Post('/register')
   CreateUser(@Body() dto: UserDto): Promise<AuthResponse> {
     return this.authService.createUser(dto);
@@ -49,6 +51,7 @@ export class AuthController {
     type: ApiErrorResponseDto,
   })
   @HttpCode(HttpStatus.OK)
+  @Audit('LOGIN') // NIEUW
   @Post('/login')
   Login(@Body() dto: LoginDto): Promise<AuthResponse> {
     return this.authService.login(dto);
