@@ -15,6 +15,7 @@ import { RolesGuard } from '../Auth/Guards/Roles.Guard.js';
 import { Student } from './Model/Student.js';
 import { SetTeacherResponse } from './Model/Response/SetTeacherResponse.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
+import { Audit } from '../../Audit/Audit.decorator.js'; // NIEUW
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -50,6 +51,7 @@ export class StudentController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('STUDENTS_VIEWED_BY_TEACHER') // NIEUW
   @Get('/my-students')
   @Roles('TEACHER')
   @UseGuards(RolesGuard)
@@ -75,6 +77,7 @@ export class StudentController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('ALL_STUDENTS_VIEWED_BY_ADMIN') // NIEUW
   @Get('/all')
   @Roles('ADMIN')
   @UseGuards(RolesGuard)
@@ -107,6 +110,7 @@ export class StudentController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('TEACHER_ASSIGNED_TO_STUDENT') // NIEUW
   @Post('/setteacher/:teacherId')
   @Roles('STUDENT')
   @UseGuards(RolesGuard)

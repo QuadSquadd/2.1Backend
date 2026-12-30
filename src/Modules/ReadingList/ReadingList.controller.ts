@@ -15,6 +15,7 @@ import { ReadingListResponseDto } from './Models/Response/ReadingListResponseDto
 import { StudentAccessGuard } from '../Auth/Guards/StudentAccess.Guard.js';
 import { ChangeLiteratureDto } from './Models/DTO/ChangeLiteratureDto.js';
 import { ApiErrorResponseDto } from '../ApiErrorResponseDto.js';
+import { Audit } from '../../Audit/Audit.decorator.js'; // NIEUW
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -62,6 +63,7 @@ export class ReadingListController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('READING_LIST_VIEWED') // NIEUW
   @Get(':studentId')
   @UseGuards(StudentAccessGuard)
   getReadingList(
@@ -100,6 +102,7 @@ export class ReadingListController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('READING_LIST_ITEM_ADDED') // NIEUW
   @Post(':studentId/items')
   @UseGuards(StudentAccessGuard)
   addLiterature(
@@ -135,6 +138,7 @@ export class ReadingListController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('READING_LIST_RATING_ADDED') // NIEUW
   @Post()
   @UseGuards(RolesGuard)
   @Roles('STUDENT')
@@ -170,6 +174,7 @@ export class ReadingListController {
     description: 'Unexpected server error',
     type: ApiErrorResponseDto,
   })
+  @Audit('READING_LIST_ITEM_REMOVED') // NIEUW
   @Delete(':studentId/items')
   @UseGuards(StudentAccessGuard)
   removeLiterature(
