@@ -21,6 +21,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "test:all": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-all-tests.ps1",
     "seed:admin": "tsx prisma/seed.ts",
+    "sync:catalog": "tsx scripts/Literature/sync-catalog.ts",
     "seed:e2e": "tsx scripts/e2e/seed-test.ts",
     "start:test": "tsx scripts/e2e/start-test.ts"
   },
