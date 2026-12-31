@@ -12,6 +12,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ReadingListModule } from './Modules/ReadingList/ReadingList.module.js';
 import { dbTlsEnabled } from './Database/dbTls.js';
 import { AuditInterceptor } from './Audit/Audit.interceptor.js';
+import { RecommendationModule } from './Modules/Recommendation/Recommendation.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AuditInterceptor } from './Audit/Audit.interceptor.js';
     StudentModule,
     TeacherModule,
     ReadingListModule,
+    RecommendationModule,
     DbModule,
     ConfigModule.forRoot({
       isGlobal: true,
